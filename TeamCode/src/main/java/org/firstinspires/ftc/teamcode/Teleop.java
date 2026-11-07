@@ -62,14 +62,18 @@ public class Teleop extends OpMode {
         }
 
         DrivePowers powers = ManualDrive.fieldCentric(
-                -gamepad1.left_stick_y * shift,
-                -gamepad1.left_stick_x * shift,
-                -gamepad1.right_stick_x * shift,
+                -gamepad1.left_stick_y,
+                gamepad1.left_stick_x,
+                gamepad1.right_stick_x,
                 follower.pose().heading()
         );
 
 
-        ManualDrive.driveOrHold(follower, powers);
+        if (gamepad2.options){
+            isRedAlliance = true;
+        } else if (gamepad2.share) {
+            isRedAlliance = false;
+        }
 
         if(gamepad2.right_trigger > 0.1){
             robot.shooter.setPower(0.72);
@@ -88,6 +92,7 @@ public class Teleop extends OpMode {
             shift = 0.3;
         }else shift = 1;
 
+        follower.manual(powers);
         follower.update();
 
     }
