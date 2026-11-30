@@ -12,8 +12,6 @@ import static org.firstinspires.ftc.teamcode.utilities.RobotConstants.GATE_CLOSE
 import static org.firstinspires.ftc.teamcode.utilities.RobotConstants.GATE_CYCLE_TIME_MS;
 import static org.firstinspires.ftc.teamcode.utilities.RobotConstants.GATE_OPEN_POSITION;
 
-import org.firstinspires.ftc.teamcode.hardware.GearhoundsHardware;
-
 public class Gate {
     private Servo gate;
     //return false = continue to run

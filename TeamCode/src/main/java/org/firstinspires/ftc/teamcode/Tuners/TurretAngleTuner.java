@@ -6,7 +6,6 @@ import com.qualcomm.robotcore.eventloop.opmode.Utility;
 
 //import org.firstinspires.ftc.teamcode.Mechanisms.Turret;
 import org.firstinspires.ftc.teamcode.Mechanisms.Turret;
-import org.firstinspires.ftc.teamcode.hardware.GearhoundsHardware;
 
 @Config
 @Utility(name = "TurretTuner")

@@ -14,20 +14,17 @@ import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.Utility;
 
 import org.firstinspires.ftc.teamcode.Mechanisms.Shooter;
-import org.firstinspires.ftc.teamcode.hardware.GearhoundsHardware;
 
 @Config
 @Utility(name = "ShooterPIDFTuner")
 public class ShooterPIDFTuner extends OpMode {
 
-    private final GearhoundsHardware robot = new GearhoundsHardware();
     private FtcDashboard dashboard;
     Shooter shooter = new Shooter(hardwareMap);
     public static double target = 0;
 
     @Override
     public void init() {
-        robot.init(hardwareMap);
         dashboard = FtcDashboard.getInstance();
         dashboard.setTelemetryTransmissionInterval(25);
         telemetry.addLine("Use this file to tune the constants on the shooter");

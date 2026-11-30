@@ -6,8 +6,6 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import static com.pedropathing.ivy.commands.Commands.instant;
 
-import org.firstinspires.ftc.teamcode.hardware.GearhoundsHardware;
-
 public class Transfer {
     private DcMotorEx transfer;
     //return false = continue to run

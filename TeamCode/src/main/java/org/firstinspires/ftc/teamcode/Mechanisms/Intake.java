@@ -7,8 +7,6 @@ import com.pedropathing.ivy.Command;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
-import org.firstinspires.ftc.teamcode.hardware.GearhoundsHardware;
-
 public class Intake {
     private DcMotorEx intake;
     //return false = continue to run
