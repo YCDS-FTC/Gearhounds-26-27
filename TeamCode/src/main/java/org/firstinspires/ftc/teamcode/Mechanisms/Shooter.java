@@ -10,8 +10,6 @@ import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.seattlesolvers.solverslib.controller.PIDFController;
 
-import org.firstinspires.ftc.teamcode.hardware.GearhoundsHardware;
-
 public class Shooter {
     private DcMotorEx shooter;
     private final PIDFController shooterController;

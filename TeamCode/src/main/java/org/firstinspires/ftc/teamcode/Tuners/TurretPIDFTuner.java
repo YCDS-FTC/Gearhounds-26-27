@@ -14,13 +14,11 @@ import com.qualcomm.robotcore.eventloop.opmode.Utility;
 import com.seattlesolvers.solverslib.controller.PIDFController;
 
 import org.firstinspires.ftc.teamcode.Mechanisms.Turret;
-import org.firstinspires.ftc.teamcode.hardware.GearhoundsHardware;
 
 @Config
 @Utility(name = "TurretPIDFTuner", description = "Use this file to tune the constants on the turret")
 public class TurretPIDFTuner extends OpMode {
 
-    private final GearhoundsHardware robot = new GearhoundsHardware();
     private FtcDashboard dashboard;
     Turret turret = new Turret(hardwareMap);
     public static double target = 0;

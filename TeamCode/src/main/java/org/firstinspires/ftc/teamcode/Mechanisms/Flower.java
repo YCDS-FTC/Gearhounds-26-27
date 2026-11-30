@@ -9,10 +9,7 @@ import com.pedropathing.ivy.Command;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.Servo;
 
-import org.firstinspires.ftc.teamcode.hardware.GearhoundsHardware;
-
 public class Flower {
-    private GearhoundsHardware robot;
     private Servo flower;
 
     public Flower(HardwareMap robotMap) {

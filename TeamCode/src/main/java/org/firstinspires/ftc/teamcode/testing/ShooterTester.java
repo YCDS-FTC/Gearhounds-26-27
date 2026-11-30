@@ -10,12 +10,10 @@ import com.qualcomm.robotcore.eventloop.opmode.Utility;
 import org.firstinspires.ftc.teamcode.Mechanisms.Hood;
 import org.firstinspires.ftc.teamcode.Mechanisms.Shooter;
 import org.firstinspires.ftc.teamcode.Mechanisms.Turret;
-import org.firstinspires.ftc.teamcode.hardware.GearhoundsHardware;
 
 @Config
 @Utility(name = "ShooterTester")
 public class ShooterTester extends OpMode {
-    private final GearhoundsHardware robot = new GearhoundsHardware();
     private FtcDashboard dashboard;
     public static double shooterTarget;
     public static double hoodTarget;
@@ -26,7 +24,6 @@ public class ShooterTester extends OpMode {
 
     @Override
     public void init() {
-        robot.init(hardwareMap);
         dashboard = FtcDashboard.getInstance();
         dashboard.setTelemetryTransmissionInterval(25);
         Scheduler.reset();

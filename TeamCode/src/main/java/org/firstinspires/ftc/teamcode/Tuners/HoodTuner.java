@@ -6,13 +6,11 @@ import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.Utility;
 
 import org.firstinspires.ftc.teamcode.Mechanisms.Hood;
-import org.firstinspires.ftc.teamcode.hardware.GearhoundsHardware;
 
 @Config
 @Utility(name = "HoodTuner")
 public class HoodTuner extends OpMode {
 
-    private final GearhoundsHardware robot = new GearhoundsHardware();
     Hood hood = new Hood(hardwareMap);
     public static double position = 0;
 

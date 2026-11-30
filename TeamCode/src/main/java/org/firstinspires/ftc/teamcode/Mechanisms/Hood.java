@@ -10,8 +10,6 @@ import static com.pedropathing.ivy.commands.Commands.instant;
 import static org.firstinspires.ftc.teamcode.utilities.RobotConstants.MAX_HOOD_ANGLE;
 import static org.firstinspires.ftc.teamcode.utilities.RobotConstants.MIN_HOOD_ANGLE;
 
-import org.firstinspires.ftc.teamcode.hardware.GearhoundsHardware;
-
 public class Hood {
     private Servo hood;
     //return false = continue to run

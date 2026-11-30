@@ -16,13 +16,11 @@ import org.firstinspires.ftc.teamcode.Mechanisms.Shooter;
 import org.firstinspires.ftc.teamcode.Mechanisms.Transfer;
 import org.firstinspires.ftc.teamcode.Mechanisms.Intake;
 import org.firstinspires.ftc.teamcode.Mechanisms.Turret;
-import org.firstinspires.ftc.teamcode.hardware.GearhoundsHardware;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 
 @TeleOp(name = "Teleop", group = "Example")
 public class Teleop extends OpMode {
 
-    private final GearhoundsHardware robot = new GearhoundsHardware();
     private Follower follower;
     private double offsetHeading;
     private boolean isRedAlliance;
@@ -42,7 +40,6 @@ public class Teleop extends OpMode {
 //        assert follower != null;
 //        follower.setPose(startingPose == null ? new Pose(0,0,0) : startingPose);
 
-        robot.init(hardwareMap);
     }
 
     @Override

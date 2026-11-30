@@ -3,17 +3,14 @@ package org.firstinspires.ftc.teamcode.Tuners;
 import com.acmerobotics.dashboard.config.Config;
 import com.pedropathing.ivy.Scheduler;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
-import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.eventloop.opmode.Utility;
 
 import org.firstinspires.ftc.teamcode.Mechanisms.Flower;
-import org.firstinspires.ftc.teamcode.hardware.GearhoundsHardware;
 
 @Config
 @Utility(name = "FlowerAngleTuner")
 public class FlowerAngleTuner extends OpMode {
 
-    private final GearhoundsHardware robot = new GearhoundsHardware();
     Flower flower = new Flower(hardwareMap);
     public static double position = 0;
 
