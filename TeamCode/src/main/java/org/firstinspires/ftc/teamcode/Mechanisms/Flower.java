@@ -6,21 +6,21 @@ import static org.firstinspires.ftc.teamcode.utilities.RobotConstants.FLOWER_DOW
 import static org.firstinspires.ftc.teamcode.utilities.RobotConstants.FLOWER_UP_POS;
 
 import com.pedropathing.ivy.Command;
-
-import org.firstinspires.ftc.teamcode.hardware.GearhoundsHardware;
+import com.qualcomm.robotcore.hardware.HardwareMap;
+import com.qualcomm.robotcore.hardware.Servo;
 
 public class Flower {
-    private GearhoundsHardware robot;
+    private Servo flower;
 
-    public Flower(GearhoundsHardware robot) {
-        this.robot = robot;
+    public Flower(HardwareMap robotMap) {
+        flower = robotMap.get(Servo.class, "Flower");
     }
 
-    public Command flowerUp = instant(() -> robot.flower.setPosition(FLOWER_UP_POS));
-    public Command flowerDown = instant(() -> robot.flower.setPosition(FLOWER_DOWN_POS));
+    public Command flowerUp = instant(() -> flower.setPosition(FLOWER_UP_POS));
+    public Command flowerDown = instant(() -> flower.setPosition(FLOWER_DOWN_POS));
     public Command setFlower(double position){
         return instant(() -> {
-            robot.flower.setPosition(position);
+            flower.setPosition(position);
         });
     }
 }
