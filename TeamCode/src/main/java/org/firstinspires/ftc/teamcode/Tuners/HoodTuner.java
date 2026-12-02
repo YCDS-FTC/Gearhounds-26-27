@@ -16,6 +16,7 @@ public class HoodTuner extends OpMode {
 
     @Override
     public void init() {
+        Scheduler.reset();
         telemetry.addLine("Use this file to tune the position of the hood");
         telemetry.addLine("-----WARNING----- \n When you activate this file the hood will go to its 0 position");
     }

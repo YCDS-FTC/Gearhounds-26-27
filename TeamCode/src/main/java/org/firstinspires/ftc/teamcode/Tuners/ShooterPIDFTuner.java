@@ -25,6 +25,7 @@ public class ShooterPIDFTuner extends OpMode {
 
     @Override
     public void init() {
+        Scheduler.reset();
         dashboard = FtcDashboard.getInstance();
         dashboard.setTelemetryTransmissionInterval(25);
         telemetry.addLine("Use this file to tune the constants on the shooter");
@@ -42,6 +43,8 @@ public class ShooterPIDFTuner extends OpMode {
         packet.put("target", target);
         packet.put("velocity", shooter.getVelocity());
         dashboard.sendTelemetryPacket(packet);
+        Scheduler.execute();
+
     }
 
 }

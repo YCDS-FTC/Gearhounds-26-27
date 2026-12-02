@@ -16,6 +16,7 @@ public class FlowerAngleTuner extends OpMode {
 
     @Override
     public void init() {
+        Scheduler.reset();
         telemetry.addLine("Use this file to tune the position of the flower mechanism");
         telemetry.addLine("-----WARNING----- \n When you activate this file the flower will go to its 0 position");
     }
@@ -23,6 +24,8 @@ public class FlowerAngleTuner extends OpMode {
     @Override
     public void loop() {
         Scheduler.schedule(flower.setFlower(position));
+        Scheduler.execute();
+
     }
 
 }

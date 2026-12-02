@@ -16,6 +16,7 @@ public class GateTuner extends OpMode {
 
     @Override
     public void init() {
+        Scheduler.reset();
         telemetry.addLine("Use this file to tune the position of the gate mechanism");
         telemetry.addLine("-----WARNING----- \n When you activate this file the hood will go to its 0 position");
     }
@@ -23,6 +24,8 @@ public class GateTuner extends OpMode {
     @Override
     public void loop() {
         Scheduler.schedule(gate.setGate(position));
+        Scheduler.execute();
+
 
     }
 

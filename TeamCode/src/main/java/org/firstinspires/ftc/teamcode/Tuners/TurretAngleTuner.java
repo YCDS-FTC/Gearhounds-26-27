@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode.Tuners;
 
 import com.acmerobotics.dashboard.config.Config;
+import com.pedropathing.ivy.Scheduler;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.Utility;
 
@@ -20,6 +21,7 @@ public class TurretAngleTuner extends OpMode {
 
     @Override
     public void loop() {
+        Scheduler.execute();
         telemetry.addData("tuuret angle",turret.getTurretAngle());
         telemetry.update();
     }
