@@ -30,14 +30,9 @@ public class Turret {
         this.turretController = new PIDFController(TURRET_P,TURRET_I,TURRET_D,TURRET_F);
     }
 
-    public Command aimTurret(double angle) {
-        return Command.build()
-                .setStart(() -> {
-                    turretController.setPIDF(TURRET_P,TURRET_I,TURRET_D,TURRET_F);
-                })
-                .setExecute(() -> {
-                    turret.setPower(turretController.calculate(getTurretAngle(), angle));
-                });
+    public void periodic(double angle) {
+        turretController.setPIDF(TURRET_P,TURRET_I,TURRET_D,TURRET_F);
+        turret.setPower(turretController.calculate(getTurretAngle(), angle));
     }
 
     public void updatePID(){

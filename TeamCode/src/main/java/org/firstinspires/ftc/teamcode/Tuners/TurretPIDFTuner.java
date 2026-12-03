@@ -50,7 +50,7 @@ public class TurretPIDFTuner extends OpMode {
     @Override
     public void loop() {
         TelemetryPacket packet = new TelemetryPacket();
-        Scheduler.schedule(turret.aimTurret(target));
+        turret.periodic(target);
 //        turret.updatePID();
         packet.put("target", target);
         packet.put("angle", turret.getTurretAngle());
