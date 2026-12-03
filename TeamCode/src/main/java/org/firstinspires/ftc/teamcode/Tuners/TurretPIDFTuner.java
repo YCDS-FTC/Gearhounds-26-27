@@ -20,13 +20,14 @@ import org.firstinspires.ftc.teamcode.Mechanisms.Turret;
 public class TurretPIDFTuner extends OpMode {
 
     private FtcDashboard dashboard;
-    Turret turret = new Turret(hardwareMap);
+    Turret turret;
     public static double target = 0;
     PIDFController turretController;
 
 
     @Override
     public void init() {
+        turret = new Turret(hardwareMap);
         dashboard = FtcDashboard.getInstance();
         dashboard.setTelemetryTransmissionInterval(25);
         turretController = new PIDFController(TURRET_P,TURRET_I,TURRET_D,TURRET_F);

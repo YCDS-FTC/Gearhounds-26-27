@@ -12,17 +12,21 @@ import org.firstinspires.ftc.teamcode.Mechanisms.Turret;
 @Utility(name = "TurretTuner")
 public class TurretAngleTuner extends OpMode {
 
-    Turret turret = new Turret(hardwareMap);
+
+    Turret turret;
 
     @Override
     public void init() {
+        Scheduler.reset();
+        turret = new Turret(hardwareMap);
         telemetry.addLine("Turn the turret to where you want the zero position to be and record this value \n take that value and put it as the TURRET_OFFSET_DEG \n press start to begin");
     }
 
     @Override
     public void loop() {
         Scheduler.execute();
-        telemetry.addData("tuuret angle",turret.getTurretAngle());
+        telemetry.addData("encoder angle",turret.getEncoderAngle());
+        telemetry.addData("turretAngle", turret.getTurretAngle());
         telemetry.update();
     }
 

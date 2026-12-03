@@ -6,12 +6,16 @@ import static org.firstinspires.ftc.teamcode.utilities.RobotConstants.TURRET_F;
 import static org.firstinspires.ftc.teamcode.utilities.RobotConstants.TURRET_I;
 import static org.firstinspires.ftc.teamcode.utilities.RobotConstants.TURRET_OFFSET_DEG;
 import static org.firstinspires.ftc.teamcode.utilities.RobotConstants.TURRET_P;
+import static org.firstinspires.ftc.teamcode.utilities.RobotConstants.minVoltage;
+import static org.firstinspires.ftc.teamcode.utilities.RobotConstants.maxVoltage;
 
 import com.pedropathing.ivy.Command;
 import com.qualcomm.robotcore.hardware.AnalogInput;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.seattlesolvers.solverslib.controller.PIDFController;
+
+import org.firstinspires.ftc.teamcode.utilities.RobotConstants;
 
 public class Turret {
     private DcMotorEx turret;
@@ -43,9 +47,12 @@ public class Turret {
 
 
 
-    private double getEncoderAngle(){
-        return (turretEncoder.getVoltage() / 3.3 * 360) - TURRET_OFFSET_DEG;
+    public double getEncoderAngle(){
+        return ((turretEncoder.getVoltage() - minVoltage)/(maxVoltage-minVoltage) * 360);
+
+
     }
+
 
 //    public double getTurretAngle(){
 //        return fold180(getEncoderAngle());
