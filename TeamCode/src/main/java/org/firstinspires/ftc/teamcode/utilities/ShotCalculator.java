@@ -5,8 +5,6 @@ import java.time.Instant;
 
 public class ShotCalculator {
 	static final double INCHES_PER_METER = 39.3701;
-	static final double SHOOTER_FORWARD_OFFSET_INCHES = 0.0;   // pivot ahead of robot center
-	static final double SHOOTER_LEFT_OFFSET_INCHES = 0.0;      // pivot left of robot center
 
 
 
@@ -66,16 +64,16 @@ public class ShotCalculator {
 		return shotSetting;
 	}
 
-	static class ShooterPosition {
+	public static class ShooterPosition {
 		double xInches;
 		double yInches;
 	}
 
-	static ShooterPosition calculateShooterPosition(double robotXInches, double robotYInches, double headingDegrees) {
+	public static ShooterPosition calculateShooterPosition(double robotXInches, double robotYInches, double headingDegrees) {
 		double headingRadians = Math.toRadians(headingDegrees);
 		ShooterPosition shooterPosition = new ShooterPosition();
-		shooterPosition.xInches = robotXInches + SHOOTER_FORWARD_OFFSET_INCHES * Math.cos(headingRadians) - SHOOTER_LEFT_OFFSET_INCHES * Math.sin(headingRadians);
-		shooterPosition.yInches = robotYInches + SHOOTER_FORWARD_OFFSET_INCHES * Math.sin(headingRadians) + SHOOTER_LEFT_OFFSET_INCHES * Math.cos(headingRadians);
+		shooterPosition.xInches = robotXInches + RobotConstants.SHOOTER_FORWARD_OFFSET_INCHES * Math.cos(headingRadians) - RobotConstants.SHOOTER_LEFT_OFFSET_INCHES * Math.sin(headingRadians);
+		shooterPosition.yInches = robotYInches + RobotConstants.SHOOTER_FORWARD_OFFSET_INCHES * Math.sin(headingRadians) + RobotConstants.SHOOTER_LEFT_OFFSET_INCHES * Math.cos(headingRadians);
 		return shooterPosition;
 	}
 
