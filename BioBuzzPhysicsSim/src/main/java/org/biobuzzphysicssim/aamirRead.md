@@ -1,6 +1,5 @@
 # FTC Shooter: How to Find Every Input Value
 
-Dec 3, 2026 · @Bob
 
 ## Overview
 
@@ -75,8 +74,8 @@ double newSpeedEfficiency = oldSpeedEfficiency * (tableRpm / measuredRpm);
 
 Example: the table says 3,173 rpm at 2.5 m with 0.55, but you need 3,400, so the efficiency is 0.55 x 3173 / 3400 = 0.513.
 
-4. Repeat at about three distances (1.5 m, 2.5 m and 3.5 m). If the three agree within a few percent, average them, put the result in `RobotConstants.speedEfficiency`, and regenerate the table.
-5. If the efficiency drifts with distance, the drag coefficient or the hood mapping is off. Record the measured rpm at each distance and use it to adjust `dragCoefficient`.
+1. Repeat at about three distances (1.5 m, 2.5 m and 3.5 m). If the three agree within a few percent, average them, put the result in `RobotConstants.speedEfficiency`, and regenerate the table.
+2. If the efficiency drifts with distance, the drag coefficient or the hood mapping is off. Record the measured rpm at each distance and use it to adjust `dragCoefficient`.
 
 As a cross-check, film one shot in slow motion at a known frame rate and measure how far the ball travels per frame.
 
