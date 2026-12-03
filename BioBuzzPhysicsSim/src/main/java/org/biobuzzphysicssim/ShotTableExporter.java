@@ -8,7 +8,7 @@ import java.util.Locale;
 
 /**
  * Writes the finished shot table to a Java file the robot can use.
- * Put this file next to Lesson8.java, then call from main:
+ * Put this file next to ShotTableCalculator.java, then call from main:
  *
  *     ShotTableExporter.exportShotTable(shotTable, "ShotTableData.java");
  *
