@@ -1,6 +1,5 @@
 # FTC Shooter: How to Find Every Input Value
 
-Dec 3, 2026 · @Bob
 
 ## Overview
 
