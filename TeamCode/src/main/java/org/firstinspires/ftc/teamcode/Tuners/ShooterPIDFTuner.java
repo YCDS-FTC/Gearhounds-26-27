@@ -14,6 +14,7 @@ import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.Utility;
 
 import org.firstinspires.ftc.teamcode.Mechanisms.Shooter;
+import org.firstinspires.ftc.teamcode.Mechanisms.VoltageSensor;
 
 @Config
 @Utility(name = "ShooterPIDFTuner")
@@ -21,6 +22,7 @@ public class ShooterPIDFTuner extends OpMode {
 
     private FtcDashboard dashboard;
     Shooter shooter = new Shooter(hardwareMap);
+    VoltageSensor voltageSensor = new VoltageSensor(hardwareMap);
     public static double target = 0;
 
     @Override
@@ -38,8 +40,7 @@ public class ShooterPIDFTuner extends OpMode {
     @Override
     public void loop() {
         TelemetryPacket packet = new TelemetryPacket();
-        Scheduler.schedule(shooter.setShooter(target));
-        Scheduler.execute();
+        shooter.periodic(target, voltageSensor.getVoltage());
         packet.put("target", target);
         packet.put("velocity", shooter.getVelocity());
         dashboard.sendTelemetryPacket(packet);
