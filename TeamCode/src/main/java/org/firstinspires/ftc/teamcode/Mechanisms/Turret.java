@@ -43,7 +43,6 @@ public class Turret {
         if(Math.abs(safeTarget) > turretMaxDegees){
             safeTarget = (getTurretAngle() >= 0 ? 1 : -1) * turretMaxDegees;
         }
-
         turret.setPower(turretController.calculate(getTurretAngle(), safeTarget));
     }
 

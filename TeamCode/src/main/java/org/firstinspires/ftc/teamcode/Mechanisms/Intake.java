@@ -25,6 +25,9 @@ public class Intake {
             intake.setPower(power);
         });
     }
+    public double getIntakePower(){
+        return intake.getPower();
+    }
     public Command periodic() {
         return infinite(() ->{
             switch (intakeMode){
@@ -34,7 +37,7 @@ public class Intake {
                 case intakeOff:
                     intake.setPower(intakeOff);
                     break;
-                case intakeFar:
+                case intakeReverse:
                     intake.setPower(intakeReverse);
                     break;
             }
@@ -44,6 +47,6 @@ public class Intake {
     public enum intakeState{
         intakeOn,
         intakeOff,
-        intakeFar
+        intakeReverse
     }
 }

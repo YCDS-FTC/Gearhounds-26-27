@@ -57,19 +57,15 @@ public class Teleop extends OpMode {
         if(gamepad1.circle){
             isRedAlliance = false;
         }
-        if (gamepad1.options && isRedAlliance) {
-            offsetHeading = follower.pose().heading();
-            follower.setPose(new Pose(follower.pose().x(), follower.pose().y(), Math.toRadians(180)));
-        } else if (gamepad1.options && !isRedAlliance) {
-            offsetHeading = follower.pose().heading();
-            follower.setPose(new Pose(follower.pose().x(), follower.pose().y(), Math.toRadians(0)));
+        if (gamepad1.options) {
+            offsetHeading = follower.pose().heading() - (isRedAlliance? 0 : Math.toRadians(180));
         }
 
         DrivePowers powers = ManualDrive.fieldCentric(
                 -gamepad1.left_stick_y * shift,
                 -gamepad1.left_stick_x * shift,
                 -gamepad1.right_stick_x * shift,
-                follower.pose().heading()
+                follower.pose().heading() - offsetHeading
         );
 
 
@@ -80,14 +76,22 @@ public class Teleop extends OpMode {
 //            hood.setPosition(.85);
 //        }
 
-        if(gamepad2.yWasPressed())
 
-        if (gamepad2.triangleWasPressed() && intake.intakeMode == Intake.intakeState.intakeOff){
-            intake.intakeMode = Intake.intakeState.intakeOn;
-            transfer.transferMode = Transfer.transferState.transferOn;
-        } else if(gamepad2.){
-            Scheduler.schedule(transfer.setTransfer(0));
+        if (gamepad2.squareWasPressed() ) {
+            if(intake.getIntakePower() == 0){
+                intake.setIntake(1);
+                transfer.setTransfer(1);
+            } else{
+                intake.setIntake(0);
+                transfer.setTransfer(0);
+            }
         }
+
+        if(gamepad2.triangleWasPressed()){
+          intake.setIntake(-1);
+          intake.setIntake(-1);
+        }
+
 
         if(gamepad1.left_trigger > 0.1){
             shift = 0.3;
@@ -98,6 +102,11 @@ public class Teleop extends OpMode {
         transfer.periodic();
         Scheduler.execute();
         follower.update();
+
+        telemetry.addData("RedAlliance", isRedAlliance);
+        telemetry.addData("followerHeading", Math.toDegrees(follower.pose().heading()));
+        telemetry.addData("offsetHeading", Math.toDegrees(offsetHeading));
+        telemetry.update();
 
     }
 
