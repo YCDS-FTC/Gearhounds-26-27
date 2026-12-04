@@ -26,16 +26,18 @@ public class Teleop extends OpMode {
     private boolean isRedAlliance;
     public static Pose startingPose; //See ExampleAuto to understand how to use this
 
-    Gate gate = new Gate(hardwareMap);
-    Hood hood = new Hood(hardwareMap);
-    Intake intake = new Intake(hardwareMap);
-    Shooter shooter = new Shooter(hardwareMap);
-    Transfer transfer = new Transfer(hardwareMap);
-    Turret turret = new Turret(hardwareMap);
+    Gate gate;
+    Transfer transfer;
+    Intake intake;
+    Turret turret;
+    Shooter shooter;
+
 
     @Override
     public void init() {
-
+        transfer = new Transfer(hardwareMap);
+        intake = new Intake(hardwareMap);
+        turret = new Turret(hardwareMap);
         follower = Constants.create(hardwareMap);
 //        assert follower != null;
 //        follower.setPose(startingPose == null ? new Pose(0,0,0) : startingPose);
@@ -49,7 +51,12 @@ public class Teleop extends OpMode {
 
     @Override
     public void loop() {
-
+        if(gamepad1.x){
+            isRedAlliance = true;
+        }
+        if(gamepad1.circle){
+            isRedAlliance = false;
+        }
         if (gamepad1.options && isRedAlliance) {
             offsetHeading = follower.pose().heading();
             follower.setPose(new Pose(follower.pose().x(), follower.pose().y(), Math.toRadians(180)));
@@ -75,9 +82,10 @@ public class Teleop extends OpMode {
 
         if(gamepad2.yWasPressed())
 
-        if (gamepad2.xWasPressed()){
-            Scheduler.schedule(transfer.setTransfer(1));
-        } else if(gamepad2.xWasReleased()){
+        if (gamepad2.triangleWasPressed() && intake.intakeMode == Intake.intakeState.intakeOff){
+            intake.intakeMode = Intake.intakeState.intakeOn;
+            transfer.transferMode = Transfer.transferState.transferOn;
+        } else if(gamepad2.){
             Scheduler.schedule(transfer.setTransfer(0));
         }
 
@@ -85,6 +93,9 @@ public class Teleop extends OpMode {
             shift = 0.3;
         }else shift = 1;
 
+
+        intake.periodic();
+        transfer.periodic();
         Scheduler.execute();
         follower.update();
 

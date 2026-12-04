@@ -8,6 +8,7 @@ import static org.firstinspires.ftc.teamcode.utilities.RobotConstants.TURRET_OFF
 import static org.firstinspires.ftc.teamcode.utilities.RobotConstants.TURRET_P;
 import static org.firstinspires.ftc.teamcode.utilities.RobotConstants.minVoltage;
 import static org.firstinspires.ftc.teamcode.utilities.RobotConstants.maxVoltage;
+import static org.firstinspires.ftc.teamcode.utilities.RobotConstants.turretMaxDegees;
 
 import com.pedropathing.ivy.Command;
 import com.qualcomm.robotcore.hardware.AnalogInput;
@@ -39,8 +40,14 @@ public class Turret {
     public void periodic(double angle) {
         safeTarget = fold180(angle);
         turretController.setPIDF(TURRET_P,TURRET_I,TURRET_D,TURRET_F);
+        if(Math.abs(safeTarget) > turretMaxDegees){
+            safeTarget = (getTurretAngle() >= 0 ? 1 : -1) * turretMaxDegees;
+        }
+
         turret.setPower(turretController.calculate(getTurretAngle(), safeTarget));
     }
+
+
 
     public void updatePID(){
         turretController.setPIDF(TURRET_P,TURRET_I,TURRET_D,TURRET_F);
@@ -53,8 +60,6 @@ public class Turret {
 
     public double getEncoderAngle(){
         return ((turretEncoder.getVoltage() - minVoltage)/(maxVoltage-minVoltage) * 360);
-
-
     }
 
 

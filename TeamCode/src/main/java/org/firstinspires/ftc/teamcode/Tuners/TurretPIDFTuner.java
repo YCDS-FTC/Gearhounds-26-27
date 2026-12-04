@@ -5,7 +5,6 @@ import static org.firstinspires.ftc.teamcode.utilities.RobotConstants.TURRET_D;
 import static org.firstinspires.ftc.teamcode.utilities.RobotConstants.TURRET_F;
 import static org.firstinspires.ftc.teamcode.utilities.RobotConstants.TURRET_I;
 import static org.firstinspires.ftc.teamcode.utilities.RobotConstants.TURRET_P;
-import static org.firstinspires.ftc.teamcode.utilities.RobotConstants.turretDeg;
 
 import com.acmerobotics.dashboard.FtcDashboard;
 import com.acmerobotics.dashboard.config.Config;
@@ -39,7 +38,6 @@ public class TurretPIDFTuner extends OpMode {
         turretMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
         turretMotor.setDirection(DcMotorSimple.Direction.REVERSE);
         turret = new Turret(hardwareMap);
-
         dashboard = FtcDashboard.getInstance();
         dashboard.setTelemetryTransmissionInterval(25);
         turretController = new PIDFController(TURRET_P,TURRET_I,TURRET_D,TURRET_F);
@@ -62,15 +60,8 @@ public class TurretPIDFTuner extends OpMode {
     @Override
     public void loop() {
         TelemetryPacket packet = new TelemetryPacket();
-        safeTarget = fold180(target);
-        turretController.setPIDF(TURRET_P,TURRET_I,TURRET_D,TURRET_F);
-        if (Math.abs(safeTarget) > turretDeg) {
-            safeTarget = (turret.getTurretAngle() >= 0 ? 1 : -1) * turretDeg;
-        }
-        double t = safeTarget;
-        turretMotor.setPower(turretController.calculate(turret.getTurretAngle(), t));
-//        turret.periodic(target);
-//        turret.updatePID();
+
+        turret.periodic(target);
         packet.put("target", target);
         packet.put("angle", turret.getTurretAngle());
         packet.put("safeTarget", safeTarget);

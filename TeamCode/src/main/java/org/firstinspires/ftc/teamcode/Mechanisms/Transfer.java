@@ -4,6 +4,7 @@ import com.pedropathing.ivy.Command;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
+import static com.pedropathing.ivy.commands.Commands.infinite;
 import static com.pedropathing.ivy.commands.Commands.instant;
 
 public class Transfer {
@@ -11,6 +12,10 @@ public class Transfer {
     //return false = continue to run
     //return true = stop running
 
+    public transferState transferMode = transferState.transferOff;
+    private final double transferReverse = -1;
+    private final double transferOn = 1;
+    private final double transferOff = 0;
     public Transfer(HardwareMap robotMap) {
         transfer = robotMap.get(DcMotorEx.class, "Transfer");
     }
@@ -19,6 +24,28 @@ public class Transfer {
         return instant(() -> {
             transfer.setPower(power);
         });
+    }
+
+    public Command periodic() {
+        return infinite(() ->{
+            switch (transferMode){
+                case transferOn:
+                    transfer.setPower(transferOn);
+                    break;
+                case transferOff:
+                    transfer.setPower(transferOff);
+                    break;
+                case transferReverse:
+                    transfer.setPower(transferReverse);
+                    break;
+            }
+        });
+    }
+
+    public enum transferState{
+        transferOn,
+        transferOff,
+        transferReverse
     }
 
 

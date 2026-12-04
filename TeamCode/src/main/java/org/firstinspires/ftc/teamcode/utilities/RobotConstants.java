@@ -20,7 +20,7 @@ public final class RobotConstants {
     //TURRET_OFFSET_DEG should be at 0 when you do that lowk 170.7273
     public static double TURRET_OFFSET_DEG = 171.7273;
     public static boolean TURRET_DIRECTION_REVERSED = false;
-    public static double turretDeg = 170;
+    public static double turretMaxDegees = 170;
     public static double minVoltage = 0.014;
     public static double maxVoltage = 3.257;
     public static double MIN_TURRET_DEG = -70;

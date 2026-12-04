@@ -13,7 +13,7 @@ public class Intake {
     //return true = stop running
     public static double intakeOn = 1;
     public static double intakeOff = 0;
-    public static double intakeFar = 1;
+    public static double intakeReverse = -1;
     public intakeState intakeMode = intakeState.intakeOff;
 
     public Intake(HardwareMap robotMap) {
@@ -35,7 +35,7 @@ public class Intake {
                     intake.setPower(intakeOff);
                     break;
                 case intakeFar:
-                    intake.setPower(intakeFar);
+                    intake.setPower(intakeReverse);
                     break;
             }
         });
