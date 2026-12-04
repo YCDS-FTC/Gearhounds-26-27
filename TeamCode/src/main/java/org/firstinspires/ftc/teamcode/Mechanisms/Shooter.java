@@ -5,8 +5,9 @@ import static org.firstinspires.ftc.teamcode.utilities.RobotConstants.SHOOT_F;
 import static org.firstinspires.ftc.teamcode.utilities.RobotConstants.SHOOT_I;
 import static org.firstinspires.ftc.teamcode.utilities.RobotConstants.SHOOT_P;
 
-import com.pedropathing.ivy.Command;
+import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.seattlesolvers.solverslib.controller.PIDFController;
 
@@ -18,22 +19,20 @@ public class Shooter {
 
     public Shooter(HardwareMap robotMap) {
         shooter = robotMap.get(DcMotorEx.class, "Shooter");
+        shooter.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+        shooter.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        shooter.setDirection(DcMotorSimple.Direction.REVERSE);
         this.shooterController = new PIDFController(SHOOT_P, SHOOT_I, SHOOT_D, SHOOT_F);
     }
 
 
-    public Command setShooter(double target) {
-        return Command.build()
-                .setExecute(() -> {
-                    if (target <= 0) {
-                        shooter.setPower(0);
-                    } else {
-//                        shooterController.setPIDF(SHOOT_P, SHOOT_I,SHOOT_D,SHOOT_F);
-//                        robot.shooter.setPower(shooterController.calculate(robot.shooter.getVelocity(), target));
-                        shooter.setPower(SHOOT_P);
-                    }
-                })
-                .requiring(this);
+    public void periodic(double rpm, double voltage){
+        if (rpm <= 0){
+            shooter.setPower(0);
+        }
+        shooterController.setPIDF(SHOOT_P,SHOOT_I,SHOOT_D,SHOOT_F);
+        double power = shooterController.calculate(getVelocity(), rpm);
+        shooter.setPower(power * 12 / voltage);
     }
 
     public double getVelocity(){
