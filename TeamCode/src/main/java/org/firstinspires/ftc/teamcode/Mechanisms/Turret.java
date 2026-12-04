@@ -11,7 +11,9 @@ import static org.firstinspires.ftc.teamcode.utilities.RobotConstants.maxVoltage
 
 import com.pedropathing.ivy.Command;
 import com.qualcomm.robotcore.hardware.AnalogInput;
+import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.seattlesolvers.solverslib.controller.PIDFController;
 
@@ -21,18 +23,23 @@ public class Turret {
     private DcMotorEx turret;
     private AnalogInput turretEncoder;
     private final PIDFController turretController;
+    private double safeTarget;
     //return false = continue to run
     //return true = stop running
 
     public Turret(HardwareMap robotMap) {
         turret = robotMap.get(DcMotorEx.class, "Turret");
+        turret.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+        turret.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        turret.setDirection(DcMotorSimple.Direction.REVERSE);
         turretEncoder = robotMap.get(AnalogInput.class, "TurretEncoder");
         this.turretController = new PIDFController(TURRET_P,TURRET_I,TURRET_D,TURRET_F);
     }
 
     public void periodic(double angle) {
+        safeTarget = fold180(angle);
         turretController.setPIDF(TURRET_P,TURRET_I,TURRET_D,TURRET_F);
-        turret.setPower(turretController.calculate(getTurretAngle(), angle));
+        turret.setPower(turretController.calculate(getTurretAngle(), safeTarget));
     }
 
     public void updatePID(){
@@ -40,7 +47,9 @@ public class Turret {
     }
 
 
-
+    public void setTurretPower(double power){
+        turret.setPower(power);
+    }
 
     public double getEncoderAngle(){
         return ((turretEncoder.getVoltage() - minVoltage)/(maxVoltage-minVoltage) * 360);
@@ -58,30 +67,10 @@ public class Turret {
         double rawAngle = TURRET_DIRECTION_REVERSED ? (TURRET_OFFSET_DEG - encoderAngle) : (encoderAngle - TURRET_OFFSET_DEG);
         return fold180(rawAngle);
     }
-
-    /**
-     * Turret math for a +/-140 deg window with a back deadzone (140..220 deg).
-     * All angles in degrees. Turret 0 = facing forward.
-     *
-     * Assumes the abs encoder reads the turret 1:1 (no gearing in between).
-     */
-        public static final double FLIP_BAND_DEG = 5.0;   // anti-flip band around the back
-
-        private final double zeroOffsetDeg = 0; // encoder reading when turret faces forward
-        private final boolean reversed = false;     // true if encoder counts opposite to turret +
-
-
         /** Fold any angle into [-180, 180). Safe for negatives and multi-turn values. */
-        private static double fold180(double a) {
+        public static double fold180(double a) {
             return ((a + 180.0) % 360.0 + 360.0) % 360.0 - 180.0;
         }
-
-        /** Step 1: raw abs encoder (0-360) -> turret angle theta in [-180, 180). */
-        public double encoderToTurret(double encoderDeg) {
-            double raw = reversed ? (zeroOffsetDeg - encoderDeg) : (encoderDeg - zeroOffsetDeg);
-            return fold180(raw);
-        }
-
         /**
          * Steps 2-6: desired field angle + robot heading + current turret angle
          * -> legal setpoint s in [-140, 140].
