@@ -21,7 +21,7 @@ public class Shooter {
         shooter = robotMap.get(DcMotorEx.class, "Shooter");
         shooter.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
         shooter.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
-        shooter.setDirection(DcMotorSimple.Direction.REVERSE);
+        shooter.setDirection(DcMotorSimple.Direction.FORWARD    );
         this.shooterController = new PIDFController(SHOOT_P, SHOOT_I, SHOOT_D, SHOOT_F);
     }
 

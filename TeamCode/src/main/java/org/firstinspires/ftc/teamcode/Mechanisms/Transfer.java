@@ -2,6 +2,7 @@ package org.firstinspires.ftc.teamcode.Mechanisms;
 
 import com.pedropathing.ivy.Command;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import static com.pedropathing.ivy.commands.Commands.infinite;
@@ -18,6 +19,7 @@ public class Transfer {
     private final double transferOff = 0;
     public Transfer(HardwareMap robotMap) {
         transfer = robotMap.get(DcMotorEx.class, "Transfer");
+        transfer.setDirection(DcMotorSimple.Direction.REVERSE);
     }
 
     public Command setTransfer(double power) {

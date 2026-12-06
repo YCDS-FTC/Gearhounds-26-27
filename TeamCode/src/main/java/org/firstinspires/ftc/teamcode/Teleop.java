@@ -58,7 +58,7 @@ public class Teleop extends OpMode {
             isRedAlliance = false;
         }
         if (gamepad1.options) {
-            offsetHeading = follower.pose().heading() - (isRedAlliance? 0 : Math.toRadians(180));
+            offsetHeading = follower.pose().heading() - (isRedAlliance? Math.toRadians(180) : 0);
         }
 
         DrivePowers powers = ManualDrive.fieldCentric(
