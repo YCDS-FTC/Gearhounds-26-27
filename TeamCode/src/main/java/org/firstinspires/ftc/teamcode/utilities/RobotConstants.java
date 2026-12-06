@@ -6,10 +6,10 @@ import com.acmerobotics.dashboard.config.Config;
 @Config
 public final class RobotConstants {
 
-    public static double SHOOT_P = 0;
+    public static double SHOOT_P = 0.011;
     public static double SHOOT_I = 0;
     public static double SHOOT_D = 0;
-    public static double SHOOT_F = 0;
+    public static double SHOOT_F = 0.0005;
 
     public static double TURRET_P = 0.037;
     public static double TURRET_I = 0;
@@ -19,7 +19,7 @@ public final class RobotConstants {
     //Point the turret forward and put the angle that it returns in here to set that as the zero point
     //TURRET_OFFSET_DEG should be at 0 when you do that lowk 170.7273
     public static double TURRET_OFFSET_DEG = 171.7273;
-    public static boolean TURRET_DIRECTION_REVERSED = false;
+    public static boolean TURRET_DIRECTION_REVERSED = true;
     public static double turretMaxDegees = 170;
     public static double minVoltage = 0.014;
     public static double maxVoltage = 3.257;
@@ -27,10 +27,10 @@ public final class RobotConstants {
     public static double MAX_TURRET_DEG = 40;
 
     public static double MIN_HOOD_ANGLE = .999;
-    public static double MAX_HOOD_ANGLE = 0.36;
+    public static double MAX_HOOD_ANGLE = 0.38;
 
-    public static double GATE_OPEN_POSITION = 0.17;
-    public static double GATE_CLOSED_POSITION = 0.29;
+    public static double GATE_OPEN_POSITION = 0.32;
+    public static double GATE_CLOSED_POSITION = 0.19;
     public static double GATE_CYCLE_TIME_MS = 0;
 
     public static double shift = 1;

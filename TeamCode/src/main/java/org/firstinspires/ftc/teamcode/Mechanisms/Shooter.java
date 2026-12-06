@@ -1,10 +1,13 @@
 package org.firstinspires.ftc.teamcode.Mechanisms;
 
+import static com.pedropathing.ivy.commands.Commands.instant;
+import static org.firstinspires.ftc.teamcode.utilities.RobotConstants.GATE_CLOSED_POSITION;
 import static org.firstinspires.ftc.teamcode.utilities.RobotConstants.SHOOT_D;
 import static org.firstinspires.ftc.teamcode.utilities.RobotConstants.SHOOT_F;
 import static org.firstinspires.ftc.teamcode.utilities.RobotConstants.SHOOT_I;
 import static org.firstinspires.ftc.teamcode.utilities.RobotConstants.SHOOT_P;
 
+import com.pedropathing.ivy.Command;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
@@ -34,6 +37,8 @@ public class Shooter {
         double power = shooterController.calculate(getVelocity(), rpm);
         shooter.setPower(power * 12 / voltage);
     }
+
+
 
     public double getVelocity(){
         return shooter.getVelocity();

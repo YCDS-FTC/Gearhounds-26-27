@@ -20,9 +20,8 @@ public class Hood {
     }
 
     public Command setHood(double angle) {
-        double clampedAngle = Range.clip(angle, MIN_HOOD_ANGLE, MAX_HOOD_ANGLE);
         return instant(() -> {
-            hood.setPosition(clampedAngle);
+            hood.setPosition(angle);
         });
     }
 

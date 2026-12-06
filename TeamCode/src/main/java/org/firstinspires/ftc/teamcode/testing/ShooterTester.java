@@ -7,19 +7,21 @@ import com.pedropathing.ivy.Scheduler;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.Utility;
 
+import org.firstinspires.ftc.teamcode.Mechanisms.Gate;
 import org.firstinspires.ftc.teamcode.Mechanisms.Hood;
 import org.firstinspires.ftc.teamcode.Mechanisms.Intake;
 import org.firstinspires.ftc.teamcode.Mechanisms.Shooter;
 import org.firstinspires.ftc.teamcode.Mechanisms.Transfer;
 import org.firstinspires.ftc.teamcode.Mechanisms.Turret;
 import org.firstinspires.ftc.teamcode.Mechanisms.VoltageSensor;
+import org.firstinspires.ftc.teamcode.utilities.RobotConstants;
 
 @Config
 @Utility(name = "ShooterTester")
 public class ShooterTester extends OpMode {
     private FtcDashboard dashboard;
     public static double target = 0;
-    public static double hoodTarget;
+    public static double hoodTarget = 0.999;
     public static double turretTarget;
     Turret turret;
     VoltageSensor voltageSensor;
@@ -27,6 +29,7 @@ public class ShooterTester extends OpMode {
     Shooter shooter;
     Intake intake;
     Transfer transfer;
+    Gate gate;
 
 
     @Override
@@ -40,7 +43,7 @@ public class ShooterTester extends OpMode {
         shooter = new Shooter(hardwareMap);
         intake = new Intake(hardwareMap);
         transfer = new Transfer(hardwareMap);
-
+        gate = new Gate(hardwareMap);
     }
 
     @Override
@@ -54,6 +57,13 @@ public class ShooterTester extends OpMode {
             Scheduler.schedule(intake.setIntake(0));
             Scheduler.schedule(transfer.setTransfer(0));
         }
+        if(gamepad1.rightBumperWasPressed()){
+            Scheduler.schedule(gate.setGate(RobotConstants.GATE_OPEN_POSITION));
+        }
+        if(gamepad1.leftBumperWasPressed()){
+            Scheduler.schedule(gate.setGate(RobotConstants.GATE_CLOSED_POSITION));
+        }
+
 
         shooter.periodic(target, voltageSensor.getVoltage());
         Scheduler.schedule(hood.setHood(hoodTarget));

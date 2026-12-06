@@ -9,8 +9,8 @@ public final class RobotConstants {
 	public static final double maximumHoodAngleDegrees = 90 - 19.84316; // hood fully down
 
 
-	public static final double servoPositionHoodUp = 0.36;
-	public static final double servoPositionHoodDown = 1.0;
+	public static final double servoPositionHoodUp = 0.38;
+	public static final double servoPositionHoodDown = .999;
 
 	public static final double SHOOTER_HEIGHT_OFFSET = 0.2998; //meters
 

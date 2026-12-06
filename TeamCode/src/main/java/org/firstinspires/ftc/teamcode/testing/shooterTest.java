@@ -54,7 +54,6 @@ import org.firstinspires.ftc.robotcore.external.Telemetry;
  * Use Android Studio to Copy this Class, and Paste it into your team's code folder with a new name.
  * Remove or comment out the @Disabled line to add this OpMode to the Driver Station OpMode list
  */
-@Disabled
 @Config
 @TeleOp(name="shooterTest", group="Linear OpMode")
 //@Disabled
@@ -100,12 +99,11 @@ public class shooterTest extends OpMode {
 
 
 
-        bottomMotor = hardwareMap.get(DcMotorEx.class, "shooterBottom");
+        bottomMotor = hardwareMap.get(DcMotorEx.class, "Shooter");
         bottomMotor.setDirection(DcMotorSimple.Direction.FORWARD);
         bottomMotor.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
         bottomMotor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
 
-        hood = hardwareMap.get(Servo.class,"hood");
 
         shift = 0;
 
@@ -122,30 +120,9 @@ public class shooterTest extends OpMode {
 //                left.setPower(leftPower);
 //            }
 
-        hood.setPosition(hoodPosition);
-
-        if (direction){
-            bottomMotor.setDirection(DcMotorSimple.Direction.FORWARD);
-        } else{
-            bottomMotor.setDirection(DcMotorSimple.Direction.REVERSE);
+        if(gamepad1.x){
+            bottomMotor.setPower(1);
         }
-
-        shooterController.setPIDF(P,I,D,F);
-
-
-
-
-        bottomVelocity = bottomMotor.getVelocity();
-        bottomRpm = bottomVelocity/ticksPerRevolution * 60;
-
-
-//
-        double output = shooterController.calculate(
-                bottomMotor.getVelocity(), targetVelocity
-        );
-        bottomMotor.setPower(output);
-
-
 //        double output1 = shooterController.calculate(
 //               topVelocity, targetVelocity
 //        );
