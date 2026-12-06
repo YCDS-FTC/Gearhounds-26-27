@@ -11,12 +11,13 @@ import org.firstinspires.ftc.teamcode.Mechanisms.Flower;
 @Utility(name = "FlowerAngleTuner")
 public class FlowerAngleTuner extends OpMode {
 
-    Flower flower = new Flower(hardwareMap);
+    Flower flower;
     public static double position = 0;
 
     @Override
     public void init() {
         Scheduler.reset();
+        flower = new Flower(hardwareMap);
         telemetry.addLine("Use this file to tune the position of the flower mechanism");
         telemetry.addLine("-----WARNING----- \n When you activate this file the flower will go to its 0 position");
     }

@@ -28,15 +28,9 @@ public class TurretPIDFTuner extends OpMode {
     Turret turret;
     public static double target = 0;
     PIDFController turretController;
-    private double safeTarget;
 
-    DcMotorEx turretMotor;
     @Override
     public void init() {
-        turretMotor = hardwareMap.get(DcMotorEx.class, "Turret");
-        turretMotor.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
-        turretMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
-        turretMotor.setDirection(DcMotorSimple.Direction.REVERSE);
         turret = new Turret(hardwareMap);
         dashboard = FtcDashboard.getInstance();
         dashboard.setTelemetryTransmissionInterval(25);
@@ -64,12 +58,10 @@ public class TurretPIDFTuner extends OpMode {
         turret.periodic(target);
         packet.put("target", target);
         packet.put("angle", turret.getTurretAngle());
-        packet.put("safeTarget", safeTarget);
         Scheduler.execute();
         dashboard.sendTelemetryPacket(packet);
         telemetry.addData("target", target);
         telemetry.addData("angle", turret.getTurretAngle());
-        telemetry.addData("safeTarget", safeTarget);
         telemetry.addData("Encoderangle", turret.getEncoderAngle());
     }
 

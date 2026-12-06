@@ -21,13 +21,15 @@ import org.firstinspires.ftc.teamcode.Mechanisms.VoltageSensor;
 public class ShooterPIDFTuner extends OpMode {
 
     private FtcDashboard dashboard;
-    Shooter shooter = new Shooter(hardwareMap);
-    VoltageSensor voltageSensor = new VoltageSensor(hardwareMap);
+    Shooter shooter;
+    VoltageSensor voltageSensor;
     public static double target = 0;
 
     @Override
     public void init() {
         Scheduler.reset();
+        shooter = new Shooter(hardwareMap);
+        voltageSensor = new VoltageSensor(hardwareMap);
         dashboard = FtcDashboard.getInstance();
         dashboard.setTelemetryTransmissionInterval(25);
         telemetry.addLine("Use this file to tune the constants on the shooter");

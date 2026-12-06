@@ -11,12 +11,13 @@ import org.firstinspires.ftc.teamcode.Mechanisms.Hood;
 @Utility(name = "HoodTuner")
 public class HoodTuner extends OpMode {
 
-    Hood hood = new Hood(hardwareMap);
+    Hood hood;
     public static double position = 0;
 
     @Override
     public void init() {
         Scheduler.reset();
+        hood = new Hood(hardwareMap);
         telemetry.addLine("Use this file to tune the position of the hood");
         telemetry.addLine("-----WARNING----- \n When you activate this file the hood will go to its 0 position");
     }
