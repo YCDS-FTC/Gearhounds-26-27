@@ -9,9 +9,9 @@ public class ShotCalculator {
 
 
 	public static class ShotCommand {
-		double turretAngleDegrees;
-		double wheelRpm;
-		double servoPosition;
+		public double turretAngleDegrees;
+		public double wheelRpm;
+		public double servoPosition;
 	}
 
 	public static ShotCommand calculateShot(double robotXInches, double robotYInches, double headingDegrees,
