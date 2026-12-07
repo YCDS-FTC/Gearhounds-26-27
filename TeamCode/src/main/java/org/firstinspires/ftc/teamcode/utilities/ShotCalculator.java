@@ -78,9 +78,9 @@ public class ShotCalculator {
 	}
 
 
-	static double calculateTurretAngleDegrees(double aimAngleDegrees, double headingDegrees){
-		return aimAngleDegrees - headingDegrees;
-	}
+    static double calculateTurretAngleDegrees(double aimAngleDegrees, double headingDegrees){
+        return aimAngleDegrees - headingDegrees - RobotConstants.TURRET_ZERO_FROM_FRONT_DEG;
+    }
 
 	static class MovingShot {
 		double aimAngleDegrees;              // field angle to point the shooter
