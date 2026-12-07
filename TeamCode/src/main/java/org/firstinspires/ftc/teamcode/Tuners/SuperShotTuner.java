@@ -1,6 +1,8 @@
 package org.firstinspires.ftc.teamcode.Tuners;
 
+import com.acmerobotics.dashboard.FtcDashboard;
 import com.acmerobotics.dashboard.config.Config;
+import com.acmerobotics.dashboard.telemetry.TelemetryPacket;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.ivy.Scheduler;
 import com.pedropathing.math.Pose;
@@ -24,6 +26,7 @@ import org.firstinspires.ftc.teamcode.utilities.TurretAiming;
 public class SuperShotTuner extends OpMode {
     private Follower follower;
 
+    private FtcDashboard dashboard;
     Turret turret;
     Shooter shooter;
     Hood hood;
@@ -36,6 +39,8 @@ public class SuperShotTuner extends OpMode {
     @Override
     public void init() {
         Scheduler.reset();
+        dashboard = FtcDashboard.getInstance();
+        dashboard.setTelemetryTransmissionInterval(25);
         turret = new Turret(hardwareMap);
         shooter = new Shooter(hardwareMap);
         hood = new Hood(hardwareMap);
@@ -66,7 +71,7 @@ public class SuperShotTuner extends OpMode {
             Scheduler.schedule(gate.setGate(RobotConstants.GATE_CLOSED_POSITION));
         }
 
-        double[] aim = TurretAiming.getAimPoint(follower.pose().x());
+        double[] aim = TurretAiming.getAimPoint(follower.pose().x(), TurretAiming.redAudienceZones);
         double aimX = aim[0];
         double aimY = aim[1];
 
@@ -91,6 +96,15 @@ public class SuperShotTuner extends OpMode {
         }
 
 
+
+        double centeredXInches = follower.pose().x() - 70.75;
+        double centeredYInches = follower.pose().y() - 70.75;
+
+        TelemetryPacket fieldPacket = new TelemetryPacket();
+        fieldPacket.put("Robot x", centeredYInches);
+        fieldPacket.put("Robot y", -centeredXInches);
+        fieldPacket.put("Robot heading", follower.pose().heading() - Math.PI / 2);
+        FtcDashboard.getInstance().sendTelemetryPacket(fieldPacket);
 
         ShotCalculator.ShooterPosition shooterPosition = ShotCalculator.calculateShooterPosition(
                 follower.pose().x(), follower.pose().y(), Math.toDegrees(follower.pose().heading()));

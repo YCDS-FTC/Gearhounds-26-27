@@ -20,7 +20,11 @@ public class TurretAiming {
         }
     }
 
-    private static final Zone[] zones = {
+    // Audience side is the bottom of the field (low y), scoring side is the top (high y).
+    // Every array must stay in ascending x order for getAimPoint to work.
+
+    // Measured. Lower red hive tilted up, robot on the audience side.
+    public static final Zone[] redAudienceZones = {
             new Zone(0, 22.75, 0, 40.8, 67, 56.22),
             new Zone(22.75, 46.8, 0, 40.8, 67, 59),
             new Zone(46.8, 70.75, 0, 40.8, 60, 60),
@@ -28,7 +32,34 @@ public class TurretAiming {
             new Zone(94.75, 106.75, 0, 40.8, 48, 56)
     };
 
-    public static double[] getAimPoint(double robX) {
+    // Red audience mirrored across the seesaw pivot (y = 72). Upper red hive tilted up.
+    public static final Zone[] redScoringZones = {
+            new Zone(0, 22.75, 103.2, 144, 67, 87.78),
+            new Zone(22.75, 46.8, 103.2, 144, 67, 85),
+            new Zone(46.8, 70.75, 103.2, 144, 60, 84),
+            new Zone(70.75, 94.75, 103.2, 144, 48.8, 85),
+            new Zone(94.75, 106.75, 103.2, 144, 48, 88)
+    };
+
+    // Red audience mirrored across x = 72. Lower blue hive tilted up.
+    public static final Zone[] blueAudienceZones = {
+            new Zone(37.25, 49.25, 0, 40.8, 96, 56),
+            new Zone(49.25, 73.25, 0, 40.8, 95.2, 59),
+            new Zone(73.25, 97.2, 0, 40.8, 84, 60),
+            new Zone(97.2, 121.25, 0, 40.8, 77, 59),
+            new Zone(121.25, 144, 0, 40.8, 77, 56.22)
+    };
+
+    // Red audience rotated 180 degrees around (72, 72). Upper blue hive tilted up.
+    public static final Zone[] blueScoringZones = {
+            new Zone(37.25, 49.25, 103.2, 144, 96, 88),
+            new Zone(49.25, 73.25, 103.2, 144, 95.2, 85),
+            new Zone(73.25, 97.2, 103.2, 144, 84, 84),
+            new Zone(97.2, 121.25, 103.2, 144, 77, 85),
+            new Zone(121.25, 144, 103.2, 144, 77, 87.78)
+    };
+
+    public static double[] getAimPoint(double robX, Zone[] zones) {
         Zone first = zones[0];
         Zone last = zones[zones.length - 1];
 
