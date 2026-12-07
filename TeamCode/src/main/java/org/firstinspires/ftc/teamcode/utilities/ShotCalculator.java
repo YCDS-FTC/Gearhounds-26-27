@@ -64,10 +64,10 @@ public class ShotCalculator {
 		return shotSetting;
 	}
 
-	public static class ShooterPosition {
-		double xInches;
-		double yInches;
-	}
+    public static class ShooterPosition {
+        public double xInches;
+        public double yInches;
+    }
 
 	public static ShooterPosition calculateShooterPosition(double robotXInches, double robotYInches, double headingDegrees) {
 		double headingRadians = Math.toRadians(headingDegrees);

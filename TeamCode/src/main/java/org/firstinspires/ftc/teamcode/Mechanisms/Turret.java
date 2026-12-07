@@ -24,7 +24,7 @@ public class Turret {
     private DcMotorEx turret;
     private AnalogInput turretEncoder;
     private final PIDFController turretController;
-    private double safeTarget;
+    public double safeTarget;
     //return false = continue to run
     //return true = stop running
 
@@ -32,7 +32,7 @@ public class Turret {
         turret = robotMap.get(DcMotorEx.class, "Turret");
         turret.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
         turret.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
-        turret.setDirection(DcMotorSimple.Direction.REVERSE);
+        turret.setDirection(DcMotorSimple.Direction.FORWARD);
         turretEncoder = robotMap.get(AnalogInput.class, "TurretEncoder");
         this.turretController = new PIDFController(TURRET_P,TURRET_I,TURRET_D,TURRET_F);
     }

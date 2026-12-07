@@ -84,11 +84,23 @@ public class SuperShotTuner extends OpMode {
         shooter.periodic(wheelRpm, voltageSensor.getVoltage());
         turret.periodic(turretAngle);
         Scheduler.schedule(hood.setHood(servoPos));
+        Scheduler.execute();
 
         if(gamepad1.crossWasPressed()){
             follower.setPose(new Pose(8.375, 133.5, 0));
         }
-        telemetry.addData("turretDistance", ShotCalculator.calculateShooterPosition(follower.pose().x(),follower.pose().y(),Math.toDegrees(follower.pose().heading())));
+
+
+
+        ShotCalculator.ShooterPosition shooterPosition = ShotCalculator.calculateShooterPosition(
+                follower.pose().x(), follower.pose().y(), Math.toDegrees(follower.pose().heading()));
+        double distanceToAimPointInches = Math.hypot(aimX - shooterPosition.xInches, aimY - shooterPosition.yInches);
+
+        telemetry.addData("Shooter X", shooterPosition.xInches);
+        telemetry.addData("Shooter Y", shooterPosition.yInches);
+        telemetry.addData("Distance to aim point (in)", distanceToAimPointInches);
+        telemetry.addData("aimX", aimX);
+        telemetry.addData("aimY", aimY);
         telemetry.addData("Turret angle", turretAngle);
         telemetry.addData("Wheel RPM", wheelRpm);
         telemetry.addData("Servo pos", servoPos);
@@ -97,6 +109,7 @@ public class SuperShotTuner extends OpMode {
         telemetry.addData("X", follower.pose().x());
         telemetry.addData("Y", follower.pose().y());
         telemetry.addData("Measured turret angle", turret.getTurretAngle());
+        telemetry.addData("safeTarget", turret.safeTarget);
         telemetry.update();
     }
 
