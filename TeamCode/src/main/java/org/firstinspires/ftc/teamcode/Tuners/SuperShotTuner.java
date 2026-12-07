@@ -96,6 +96,7 @@ public class SuperShotTuner extends OpMode {
         telemetry.addData("Heading deg", Math.toDegrees(follower.pose().heading()));
         telemetry.addData("X", follower.pose().x());
         telemetry.addData("Y", follower.pose().y());
+        telemetry.addData("Measured turret angle", turret.getTurretAngle());
         telemetry.update();
     }
 
