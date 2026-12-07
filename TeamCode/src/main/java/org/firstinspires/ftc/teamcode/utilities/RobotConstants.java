@@ -10,6 +10,7 @@ public final class RobotConstants {
     public static double SHOOT_I = 0;
     public static double SHOOT_D = 0;
     public static double SHOOT_F = 0.0005;
+    public static final double SHOOTER_TICKS_PER_REVOLUTION = 28;
 
     public static double TURRET_P = 0.037;
     public static double TURRET_I = 0;

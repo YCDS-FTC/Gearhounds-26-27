@@ -2,6 +2,7 @@ package org.firstinspires.ftc.teamcode.Mechanisms;
 
 import static com.pedropathing.ivy.commands.Commands.instant;
 import static org.firstinspires.ftc.teamcode.utilities.RobotConstants.GATE_CLOSED_POSITION;
+import static org.firstinspires.ftc.teamcode.utilities.RobotConstants.SHOOTER_TICKS_PER_REVOLUTION;
 import static org.firstinspires.ftc.teamcode.utilities.RobotConstants.SHOOT_D;
 import static org.firstinspires.ftc.teamcode.utilities.RobotConstants.SHOOT_F;
 import static org.firstinspires.ftc.teamcode.utilities.RobotConstants.SHOOT_I;
@@ -32,9 +33,11 @@ public class Shooter {
     public void periodic(double rpm, double voltage){
         if (rpm <= 0){
             shooter.setPower(0);
+            return;
         }
         shooterController.setPIDF(SHOOT_P,SHOOT_I,SHOOT_D,SHOOT_F);
-        double power = shooterController.calculate(getVelocity(), rpm);
+        double targetTicksPerSecond = rpm * SHOOTER_TICKS_PER_REVOLUTION / 60;
+        double power = shooterController.calculate(getVelocity(), targetTicksPerSecond);
         shooter.setPower(power * 12 / voltage);
     }
 
