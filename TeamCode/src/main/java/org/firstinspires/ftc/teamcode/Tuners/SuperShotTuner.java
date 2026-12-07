@@ -83,7 +83,7 @@ public class SuperShotTuner extends OpMode {
 
         shooter.periodic(wheelRpm, voltageSensor.getVoltage());
         turret.periodic(turretAngle);
-        hood.setHood(servoPos);
+        Scheduler.schedule(hood.setHood(servoPos));
 
         if(gamepad1.crossWasPressed()){
             follower.setPose(new Pose(8.375, 133.5, 0));
