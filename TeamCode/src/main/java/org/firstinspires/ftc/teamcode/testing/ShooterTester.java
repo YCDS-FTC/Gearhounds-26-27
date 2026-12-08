@@ -69,7 +69,7 @@ public class ShooterTester extends OpMode {
         Scheduler.schedule(hood.setHood(hoodTarget));
         Scheduler.execute();
         packet.put("shooterTarget", target);
-        packet.put("shooterVelocity", shooter.getVelocity());
+        packet.put("shooterVelocity", shooter.getRpm());
         packet.put("turretTarget", turretTarget);
         packet.put("turretAngle", turret.getTurretAngle());
         dashboard.sendTelemetryPacket(packet);
