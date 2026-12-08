@@ -44,7 +44,7 @@ public class ShooterPIDFTuner extends OpMode {
         TelemetryPacket packet = new TelemetryPacket();
         shooter.periodic(target, voltageSensor.getVoltage());
         packet.put("target", target);
-        packet.put("velocity", shooter.getVelocity());
+        packet.put("velocity", shooter.getRpm());
         dashboard.sendTelemetryPacket(packet);
         Scheduler.execute();
 

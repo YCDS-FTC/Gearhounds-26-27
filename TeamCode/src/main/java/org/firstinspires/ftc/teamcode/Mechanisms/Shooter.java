@@ -43,4 +43,8 @@ public class Shooter {
     public double getVelocity(){
         return shooter.getVelocity();
     }
+
+    public double getRpm(){
+        return shooter.getVelocity() * 60 / SHOOTER_TICKS_PER_REVOLUTION;
+    }
 }

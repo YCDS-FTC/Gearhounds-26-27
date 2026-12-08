@@ -118,7 +118,7 @@ public class SuperShotTuner extends OpMode {
         telemetry.addData("Turret angle", turretAngle);
         telemetry.addData("Wheel RPM", wheelRpm);
         telemetry.addData("Servo pos", servoPos);
-        telemetry.addData("Measured RPM", shooter.getVelocity() * 60 / RobotConstants.SHOOTER_TICKS_PER_REVOLUTION);
+        telemetry.addData("Measured RPM", shooter.getRpm());
         telemetry.addData("Heading deg", Math.toDegrees(follower.pose().heading()));
         telemetry.addData("X", follower.pose().x());
         telemetry.addData("Y", follower.pose().y());
