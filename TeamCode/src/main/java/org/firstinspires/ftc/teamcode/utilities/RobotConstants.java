@@ -9,7 +9,7 @@ public final class RobotConstants {
     public static double SHOOT_P = 0.011;
     public static double SHOOT_I = 0;
     public static double SHOOT_D = 0;
-    public static double SHOOT_F = 0.0005;
+    public static double SHOOT_F = 0.0009;
     public static final double SHOOTER_TICKS_PER_REVOLUTION = 28;
 
     public static double TURRET_P = 0.037;
@@ -22,7 +22,7 @@ public final class RobotConstants {
 
     //Point the turret forward and put the angle that it returns in here to set that as the zero point
     //TURRET_OFFSET_DEG should be at 0 when you do that lowk
-    public static double TURRET_OFFSET_DEG = 164.07;
+    public static double TURRET_OFFSET_DEG = 166.17;
     public static boolean TURRET_DIRECTION_REVERSED = true;
     // Angle from the robot's front (Pedro heading direction) to where the turret points at 0.
     // Counterclockwise positive, seen from above. Example: turret 0 points out the left side = 90.
