@@ -8,6 +8,7 @@ import com.pedropathing.ivy.Scheduler;
 import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
+import com.qualcomm.robotcore.eventloop.opmode.Utility;
 
 import org.firstinspires.ftc.teamcode.Mechanisms.Gate;
 import org.firstinspires.ftc.teamcode.Mechanisms.Hood;
@@ -22,7 +23,7 @@ import org.firstinspires.ftc.teamcode.utilities.ShotCalculator;
 import org.firstinspires.ftc.teamcode.utilities.TurretAiming;
 
 @Config
-@TeleOp(name = "SuperShotTuner", group = "Example")
+@Utility(name = "SuperShotTuner")
 public class SuperShotTuner extends OpMode {
     private Follower follower;
 
