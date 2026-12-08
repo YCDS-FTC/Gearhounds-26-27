@@ -1,9 +1,13 @@
 package org.firstinspires.ftc.teamcode.Tuners;
 
+import static org.firstinspires.ftc.teamcode.utilities.RobotConstants.shift;
+
 import com.acmerobotics.dashboard.FtcDashboard;
 import com.acmerobotics.dashboard.config.Config;
 import com.acmerobotics.dashboard.telemetry.TelemetryPacket;
+import com.pedropathing.drivetrain.DrivePowers;
 import com.pedropathing.follower.Follower;
+import com.pedropathing.follower.ManualDrive;
 import com.pedropathing.ivy.Scheduler;
 import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
@@ -28,6 +32,8 @@ public class SuperShotTuner extends OpMode {
     private Follower follower;
 
     private FtcDashboard dashboard;
+    private double offsetHeading;
+    private boolean isRedAlliance = true;
     Turret turret;
     Shooter shooter;
     Hood hood;
@@ -96,6 +102,18 @@ public class SuperShotTuner extends OpMode {
             follower.setPose(new Pose(8.375, 133.5, 0));
         }
 
+        if (gamepad1.options) {
+            offsetHeading = follower.pose().heading() - (isRedAlliance? Math.toRadians(180) : 0);
+        }
+        DrivePowers powers = ManualDrive.fieldCentric(
+                -gamepad1.left_stick_y * shift,
+                -gamepad1.left_stick_x * shift,
+                -gamepad1.right_stick_x * shift,
+                follower.pose().heading() - offsetHeading
+        );
+
+
+        ManualDrive.driveOrHold(follower, powers);
 
 
         double centeredXInches = follower.pose().x() - 70.75;
