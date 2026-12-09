@@ -34,6 +34,7 @@ public class SuperShotTuner extends OpMode {
     private FtcDashboard dashboard;
     private double offsetHeading;
     private boolean isRedAlliance = true;
+    public static double rpmScale = 1;
     Turret turret;
     Shooter shooter;
     Hood hood;
@@ -93,13 +94,27 @@ public class SuperShotTuner extends OpMode {
         double servoPos = testShot.servoPosition;
 
 
-        shooter.periodic(wheelRpm, voltageSensor.getVoltage());
+        shooter.periodic(wheelRpm * rpmScale, voltageSensor.getVoltage());
         turret.periodic(turretAngle);
         Scheduler.schedule(hood.setHood(servoPos));
         Scheduler.execute();
 
         if(gamepad1.crossWasPressed()){
             follower.setPose(new Pose(8.375, 133.5, 0));
+        }
+        if(gamepad1.triangleWasPressed()){
+            Scheduler.schedule(intake.setIntake(1));
+            Scheduler.schedule(transfer.setTransfer(1));
+        }
+        if(gamepad1.circleWasPressed()){
+            Scheduler.schedule(intake.setIntake(0));
+            Scheduler.schedule(transfer.setTransfer(0));
+        }
+        if(gamepad1.rightBumperWasPressed()){
+            Scheduler.schedule(gate.setGate(RobotConstants.GATE_OPEN_POSITION));
+        }
+        if(gamepad1.leftBumperWasPressed()){
+            Scheduler.schedule(gate.setGate(RobotConstants.GATE_CLOSED_POSITION));
         }
 
         if (gamepad1.options) {
