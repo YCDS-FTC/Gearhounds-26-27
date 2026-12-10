@@ -17,13 +17,14 @@ import org.firstinspires.ftc.teamcode.Mechanisms.Transfer;
 import org.firstinspires.ftc.teamcode.Mechanisms.Intake;
 import org.firstinspires.ftc.teamcode.Mechanisms.Turret;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
+import org.firstinspires.ftc.teamcode.utilities.RobotConstants;
 
 @TeleOp(name = "Teleop", group = "Example")
 public class Teleop extends OpMode {
 
     private Follower follower;
     private double offsetHeading;
-    private boolean isRedAlliance;
+    protected boolean isRedAlliance;
     public static Pose startingPose; //See ExampleAuto to understand how to use this
 
     Gate gate;
@@ -51,15 +52,24 @@ public class Teleop extends OpMode {
 
     @Override
     public void loop() {
-        if(gamepad1.x){
-            isRedAlliance = true;
-        }
-        if(gamepad1.circle){
-            isRedAlliance = false;
-        }
+
+
         if (gamepad1.options) {
             offsetHeading = follower.pose().heading() - (isRedAlliance? Math.toRadians(180) : 0);
         }
+        if(gamepad1.crossWasPressed()){
+            follower.setPose(new Pose(8.375, 133.5, 0));
+        }
+
+
+            if(gamepad1.crossWasPressed()){
+                if(isRedAlliance){
+                    follower.setPose(RobotConstants.redResetPose);
+                } else{
+                    follower.setPose(RobotConstants.blueResetPose);
+                }
+            }
+
 
         DrivePowers powers = ManualDrive.fieldCentric(
                 -gamepad1.left_stick_y * shift,

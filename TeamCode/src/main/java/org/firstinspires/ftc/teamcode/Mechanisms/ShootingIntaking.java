@@ -20,7 +20,15 @@ public class ShootingIntaking {
                 gate.cycleGate(1.0),
                 transfer.setTransfer(1),
                 intake.setIntake(1)
-
         );
     }
+
+    public Command reverseAll(){
+        return parallel(
+                intake.setIntake(-1),
+                transfer.setTransfer(-1)
+        );
+    }
+
+
 }
