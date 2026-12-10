@@ -21,7 +21,7 @@ public class Gate {
         gate = robotMap.get(Servo.class, "Gate");
     }
 
-    public Command cycleGate(double power) {
+    public Command cycleGate() {
         return sequential(
                 openGate(),
                 wait,
