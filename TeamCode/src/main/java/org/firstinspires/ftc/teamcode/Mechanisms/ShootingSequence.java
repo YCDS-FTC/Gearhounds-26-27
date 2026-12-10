@@ -4,12 +4,12 @@ import com.pedropathing.ivy.Command;
 
 import static com.pedropathing.ivy.groups.Groups.parallel;
 
-public class ShootingIntaking {
+public class ShootingSequence {
     private final Gate gate;
     private final Transfer transfer;
     private final Intake intake;
 
-    public ShootingIntaking(Gate gate, Transfer transfer, Intake intake) {
+    public ShootingSequence(Gate gate, Transfer transfer, Intake intake) {
         this.gate = gate;
         this.transfer = transfer;
         this.intake = intake;
@@ -17,16 +17,9 @@ public class ShootingIntaking {
 
     public Command shoot() {
         return parallel(
-                gate.cycleGate(1.0),
+                gate.cycleGate(),
                 transfer.setTransfer(1),
                 intake.setIntake(1)
-        );
-    }
-
-    public Command reverseAll(){
-        return parallel(
-                intake.setIntake(-1),
-                transfer.setTransfer(-1)
         );
     }
 
