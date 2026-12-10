@@ -100,7 +100,7 @@ public class SuperShotTuner extends OpMode {
         Scheduler.execute();
 
         if(gamepad1.crossWasPressed()){
-            follower.setPose(new Pose(8.375, 133.5, 0));
+            follower.setPose(new Pose(7.625, 8.375, Math.toRadians(90)));
         }
         if(gamepad1.triangleWasPressed()){
             Scheduler.schedule(intake.setIntake(1));
@@ -138,6 +138,8 @@ public class SuperShotTuner extends OpMode {
         fieldPacket.put("Robot x", centeredYInches);
         fieldPacket.put("Robot y", -centeredXInches);
         fieldPacket.put("Robot heading", follower.pose().heading() - Math.PI / 2);
+        fieldPacket.put("shooterTarget", wheelRpm);
+        fieldPacket.put("shooterVelocity", shooter.getRpm());
         FtcDashboard.getInstance().sendTelemetryPacket(fieldPacket);
 
         ShotCalculator.ShooterPosition shooterPosition = ShotCalculator.calculateShooterPosition(
