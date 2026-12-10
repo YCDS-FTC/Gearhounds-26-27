@@ -7,9 +7,9 @@ import com.acmerobotics.dashboard.config.Config;
 public final class RobotConstants {
 
     public static double SHOOT_P = 0.008;
-    public static double SHOOT_I = 0;
+    public static double SHOOT_I = 0.001;
     public static double SHOOT_D = 0;
-    public static double SHOOT_F = 0.000436;
+    public static double SHOOT_F = 0.000496;
     public static final double SHOOTER_TICKS_PER_REVOLUTION = 28;
 
     public static double TURRET_P = 0.03;
@@ -36,8 +36,8 @@ public final class RobotConstants {
     public static double MIN_HOOD_ANGLE = .999;
     public static double MAX_HOOD_ANGLE = 0.38;
 
-    public static double GATE_OPEN_POSITION = 0.15;
-    public static double GATE_CLOSED_POSITION = 0.05;
+    public static double GATE_OPEN_POSITION = 0.79;
+    public static double GATE_CLOSED_POSITION = 0.76;
     public static double GATE_CYCLE_TIME_MS = 0;
 
     public static double shift = 1;

@@ -2,7 +2,7 @@ package org.biobuzzphysicssim;
 
 public final class RobotConstants {
 
-	public static double speedEfficiency = 0.55;      // placeholder, measure with test shots
+	public static double speedEfficiency = 0.55 / 1.2292;      // placeholder, measure with test shots
 	public static double wheelDiameterMeters = 0.072;
 
 	public static final double minimumHoodAngleDegrees = 90 - 46.84316; // hood fully up
