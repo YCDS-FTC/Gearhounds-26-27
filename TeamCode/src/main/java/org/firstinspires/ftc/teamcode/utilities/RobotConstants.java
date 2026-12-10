@@ -7,10 +7,10 @@ import com.pedropathing.math.Pose;
 @Config
 public final class RobotConstants {
 
-    public static double SHOOT_P = 0.008;
+    public static double SHOOT_P = 0.0154;
     public static double SHOOT_I = 0.001;
     public static double SHOOT_D = 0;
-    public static double SHOOT_F = 0.000496;
+    public static double SHOOT_F = 0.000431;
     public static final double SHOOTER_TICKS_PER_REVOLUTION = 28;
 
     public static double TURRET_P = 0.03;
