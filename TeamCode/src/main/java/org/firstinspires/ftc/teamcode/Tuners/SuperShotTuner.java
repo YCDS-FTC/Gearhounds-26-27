@@ -148,6 +148,10 @@ public class SuperShotTuner extends OpMode {
                 follower.pose().x(), follower.pose().y(), Math.toDegrees(follower.pose().heading()));
         double distanceToAimPointInches = Math.hypot(aimX - shooterPosition.xInches, aimY - shooterPosition.yInches);
 
+
+
+
+
         telemetry.addData("Shooter X", shooterPosition.xInches);
         telemetry.addData("Shooter Y", shooterPosition.yInches);
         telemetry.addData("Distance to aim point (in)", distanceToAimPointInches);
