@@ -43,8 +43,8 @@ public final class RobotConstants {
 
     public static double shift = 1;
 
-    public static double FLOWER_UP_POS = 0;
-    public static double FLOWER_DOWN_POS = 0;
+    public static double FLOWER_UP_POS = 0.6;
+    public static double FLOWER_DOWN_POS = 1.0;
 
 
     public static final double SHOOTER_FORWARD_OFFSET_INCHES = -1.3592125984251968; //inches

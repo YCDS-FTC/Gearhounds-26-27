@@ -35,6 +35,8 @@ public class SuperShotTuner extends OpMode {
     private double offsetHeading;
     private boolean isRedAlliance = true;
     public static double rpmScale = 1;
+    public static double aimX;
+    public static double aimY;
     Turret turret;
     Shooter shooter;
     Hood hood;
@@ -80,8 +82,8 @@ public class SuperShotTuner extends OpMode {
         }
 
         double[] aim = TurretAiming.getAimPoint(follower.pose().x(), TurretAiming.redAudienceZones);
-        double aimX = aim[0];
-        double aimY = aim[1];
+        double desired_aimX = aim[0];
+        double desired_aimY = aim[1];
 
         ShotCalculator.ShotCommand testShot = ShotCalculator.calculateShot(
                 follower.pose().x(), follower.pose().y(),
@@ -149,8 +151,8 @@ public class SuperShotTuner extends OpMode {
         telemetry.addData("Shooter X", shooterPosition.xInches);
         telemetry.addData("Shooter Y", shooterPosition.yInches);
         telemetry.addData("Distance to aim point (in)", distanceToAimPointInches);
-        telemetry.addData("aimX", aimX);
-        telemetry.addData("aimY", aimY);
+        telemetry.addData("desired_aimX", desired_aimX);
+        telemetry.addData("desired_aimY", desired_aimY);
         telemetry.addData("Turret angle", turretAngle);
         telemetry.addData("Wheel RPM", wheelRpm);
         telemetry.addData("Servo pos", servoPos);
