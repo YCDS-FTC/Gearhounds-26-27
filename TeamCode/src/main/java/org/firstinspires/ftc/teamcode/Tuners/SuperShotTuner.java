@@ -144,24 +144,52 @@ public class SuperShotTuner extends OpMode {
         fieldPacket.put("shooterVelocity", shooter.getRpm());
         FtcDashboard.getInstance().sendTelemetryPacket(fieldPacket);
 
-        ShotCalculator.ShooterPosition shooterPosition = ShotCalculator.calculateShooterPosition(
-                follower.pose().x(), follower.pose().y(), Math.toDegrees(follower.pose().heading()));
-        double distanceToAimPointInches = Math.hypot(aimX - shooterPosition.xInches, aimY - shooterPosition.yInches);
+        double distanceToAimPointInches = Math.hypot(aimX - testShot.shooterXInches, aimY - testShot.shooterYInches);
 
-        telemetry.addData("Shooter X", shooterPosition.xInches);
-        telemetry.addData("Shooter Y", shooterPosition.yInches);
+        // ---- Inputs to the shot calculator ----
+        telemetry.addLine("--- Inputs ---");
+        telemetry.addData("Robot X (in)", follower.pose().x());
+        telemetry.addData("Robot Y (in)", follower.pose().y());
+        telemetry.addData("Heading (deg)", Math.toDegrees(follower.pose().heading()));
+        telemetry.addData("Velocity X (in/s)", follower.velocity().vx);
+        telemetry.addData("Velocity Y (in/s)", follower.velocity().vy);
+        telemetry.addData("Aim X (in) [used]", aimX);
+        telemetry.addData("Aim Y (in) [used]", aimY);
+        telemetry.addData("Zone aim X (in) [not used]", desired_aimX);
+        telemetry.addData("Zone aim Y (in) [not used]", desired_aimY);
+
+        // ---- Shooter position (robot pose + offsets) ----
+        telemetry.addLine("--- Shooter position ---");
+        telemetry.addData("Forward offset (in)", RobotConstants.SHOOTER_FORWARD_OFFSET_INCHES);
+        telemetry.addData("Left offset (in)", RobotConstants.SHOOTER_LEFT_OFFSET_INCHES);
+        telemetry.addData("Shooter X (in)", testShot.shooterXInches);
+        telemetry.addData("Shooter Y (in)", testShot.shooterYInches);
         telemetry.addData("Distance to aim point (in)", distanceToAimPointInches);
-        telemetry.addData("desired_aimX", desired_aimX);
-        telemetry.addData("desired_aimY", desired_aimY);
-        telemetry.addData("Turret angle", turretAngle);
-        telemetry.addData("Wheel RPM", wheelRpm);
+
+        // ---- Moving-shot correction ----
+        telemetry.addLine("--- Moving shot ---");
+        telemetry.addData("Virtual target X (in)", testShot.virtualTargetXInches);
+        telemetry.addData("Virtual target Y (in)", testShot.virtualTargetYInches);
+        telemetry.addData("Distance to virtual target (in)", testShot.distanceToVirtualTargetInches);
+        telemetry.addData("Flight time (s)", testShot.flightTimeSeconds);
+        telemetry.addData("Field aim angle (deg)", testShot.fieldAimAngleDegrees);
+        telemetry.addData("Turret zero from front (deg)", RobotConstants.TURRET_ZERO_FROM_FRONT_DEG);
+
+        // ---- Outputs ----
+        telemetry.addLine("--- Outputs ---");
+        telemetry.addData("Turret angle (deg)", turretAngle);
+        telemetry.addData("Wheel RPM (table)", wheelRpm);
+        telemetry.addData("RPM scale", rpmScale);
+        telemetry.addData("Wheel RPM (commanded)", wheelRpm * rpmScale);
         telemetry.addData("Servo pos", servoPos);
+
+        // ---- Measured ----
+        telemetry.addLine("--- Measured ---");
         telemetry.addData("Measured RPM", shooter.getRpm());
-        telemetry.addData("Heading deg", Math.toDegrees(follower.pose().heading()));
-        telemetry.addData("X", follower.pose().x());
-        telemetry.addData("Y", follower.pose().y());
-        telemetry.addData("Measured turret angle", turret.getTurretAngle());
-        telemetry.addData("safeTarget", turret.safeTarget);
+        telemetry.addData("Measured turret angle (deg)", turret.getTurretAngle());
+        telemetry.addData("Turret safeTarget (deg)", turret.safeTarget);
+        telemetry.addData("Turret min/max (deg)", "%.1f / %.1f", RobotConstants.MIN_TURRET_DEG, RobotConstants.MAX_TURRET_DEG);
+        telemetry.addData("Battery voltage", voltageSensor.getVoltage());
         telemetry.update();
     }
 
