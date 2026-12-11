@@ -12,6 +12,15 @@ public class ShotCalculator {
 		public double turretAngleDegrees;
 		public double wheelRpm;
 		public double servoPosition;
+
+		// Intermediate values, exposed for tuning telemetry
+		public double shooterXInches;
+		public double shooterYInches;
+		public double virtualTargetXInches;
+		public double virtualTargetYInches;
+		public double distanceToVirtualTargetInches;
+		public double fieldAimAngleDegrees;
+		public double flightTimeSeconds;
 	}
 
 	public static ShotCommand calculateShot(double robotXInches, double robotYInches, double headingDegrees,
@@ -23,6 +32,13 @@ public class ShotCalculator {
 		shotCommand.turretAngleDegrees = calculateTurretAngleDegrees(movingShot.aimAngleDegrees, headingDegrees);
 		shotCommand.wheelRpm = movingShot.shotSetting.wheelRpm;
 		shotCommand.servoPosition = movingShot.shotSetting.servoPosition;
+		shotCommand.shooterXInches = shooterPosition.xInches;
+		shotCommand.shooterYInches = shooterPosition.yInches;
+		shotCommand.virtualTargetXInches = movingShot.virtualTargetXMeters * INCHES_PER_METER;
+		shotCommand.virtualTargetYInches = movingShot.virtualTargetYMeters * INCHES_PER_METER;
+		shotCommand.distanceToVirtualTargetInches = movingShot.distanceToVirtualTargetMeters * INCHES_PER_METER;
+		shotCommand.fieldAimAngleDegrees = movingShot.aimAngleDegrees;
+		shotCommand.flightTimeSeconds = movingShot.shotSetting.flightTimeSeconds;
 		return shotCommand;
 	}
 
@@ -85,6 +101,8 @@ public class ShotCalculator {
 	static class MovingShot {
 		double aimAngleDegrees;              // field angle to point the shooter
 		double distanceToVirtualTargetMeters;
+		double virtualTargetXMeters;
+		double virtualTargetYMeters;
 		ShotSetting shotSetting;
 	}
 
@@ -111,6 +129,8 @@ public class ShotCalculator {
 		}
 
 		MovingShot movingShot = new MovingShot();
+		movingShot.virtualTargetXMeters = virtualTargetXMeters;
+		movingShot.virtualTargetYMeters = virtualTargetYMeters;
 		movingShot.distanceToVirtualTargetMeters = Math.hypot(virtualTargetXMeters - shooterXMeters,
 				virtualTargetYMeters - shooterYMeters);
 		movingShot.shotSetting = lookupShotSetting(movingShot.distanceToVirtualTargetMeters);
