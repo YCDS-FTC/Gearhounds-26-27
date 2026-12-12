@@ -25,8 +25,8 @@ public class TurretAiming {
 
     // Measured. Lower red hive tilted up, robot on the audience side.
     public static final Zone[] redAudienceZones = {
-            new Zone(0, 22.75, 0, 40.8, 67, 56.22),
-            new Zone(22.75, 46.8, 0, 40.8, 67, 59),
+            new Zone(0, 22.75, 0, 40.8, 65, 60),
+            new Zone(22.75, 46.8, 0, 40.8, 68, 59),
             new Zone(46.8, 70.75, 0, 40.8, 60, 60),
             new Zone(70.75, 94.75, 0, 40.8, 48.8, 59),
             new Zone(94.75, 106.75, 0, 40.8, 48, 56)

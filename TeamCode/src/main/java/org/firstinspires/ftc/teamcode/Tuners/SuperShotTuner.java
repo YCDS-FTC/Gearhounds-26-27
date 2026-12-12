@@ -14,6 +14,7 @@ import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.eventloop.opmode.Utility;
 
+import org.firstinspires.ftc.teamcode.Mechanisms.Flower;
 import org.firstinspires.ftc.teamcode.Mechanisms.Gate;
 import org.firstinspires.ftc.teamcode.Mechanisms.Hood;
 import org.firstinspires.ftc.teamcode.Mechanisms.Intake;
@@ -44,6 +45,7 @@ public class SuperShotTuner extends OpMode {
     Intake intake;
     Transfer transfer;
     Gate gate;
+    Flower flower;
 
 
     @Override
@@ -58,8 +60,14 @@ public class SuperShotTuner extends OpMode {
         intake = new Intake(hardwareMap);
         transfer = new Transfer(hardwareMap);
         gate = new Gate(hardwareMap);
+        flower = new Flower(hardwareMap);
         follower = Constants.create(hardwareMap);
 
+    }
+
+    @Override
+    public void start() {
+        Scheduler.schedule(flower.flowerUp);
     }
 
     @Override
@@ -75,10 +83,15 @@ public class SuperShotTuner extends OpMode {
             Scheduler.schedule(transfer.setTransfer(0));
         }
         if(gamepad1.rightBumperWasPressed()){
-            Scheduler.schedule(gate.setGate(RobotConstants.GATE_OPEN_POSITION));
+            Scheduler.schedule(gate.cycleGate());
         }
-        if(gamepad1.leftBumperWasPressed()){
-            Scheduler.schedule(gate.setGate(RobotConstants.GATE_CLOSED_POSITION));
+
+        if (gamepad1.dpadUpWasPressed()){
+            Scheduler.schedule(flower.flowerUp);
+        }
+
+        if (gamepad1.dpadDownWasPressed()){
+            Scheduler.schedule(flower.flowerDown);
         }
 
         double[] aim = TurretAiming.getAimPoint(follower.pose().x(), TurretAiming.redAudienceZones);
@@ -112,11 +125,8 @@ public class SuperShotTuner extends OpMode {
             Scheduler.schedule(intake.setIntake(0));
             Scheduler.schedule(transfer.setTransfer(0));
         }
-        if(gamepad1.rightBumperWasPressed()){
-            Scheduler.schedule(gate.setGate(RobotConstants.GATE_OPEN_POSITION));
-        }
-        if(gamepad1.leftBumperWasPressed()){
-            Scheduler.schedule(gate.setGate(RobotConstants.GATE_CLOSED_POSITION));
+        if(gamepad1.rightBumperWasPressed()) {
+            Scheduler.schedule(gate.cycleGate());
         }
 
         if (gamepad1.options) {
