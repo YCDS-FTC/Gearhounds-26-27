@@ -23,7 +23,7 @@ public final class RobotConstants {
 
     //Point the turret forward and put the angle that it returns in here to set that as the zero point
     //TURRET_OFFSET_DEG should be at 0 when you do that lowk
-    public static double TURRET_OFFSET_DEG = 351.45;
+    public static double TURRET_OFFSET_DEG = 177.05;
     public static boolean TURRET_DIRECTION_REVERSED = true;
     // Angle from the robot's front (Pedro heading direction) to where the turret points at 0.
     // Counterclockwise positive, seen from above. Example: turret 0 points out the left side = 90.
@@ -31,8 +31,6 @@ public final class RobotConstants {
     public static double turretMaxDegees = 170;
     public static double minVoltage = 0.014;
     public static double maxVoltage = 3.257;
-    public static double MIN_TURRET_DEG = -70;
-    public static double MAX_TURRET_DEG = 40;
 
     public static double MIN_HOOD_ANGLE = .999;
     public static double MAX_HOOD_ANGLE = 0.38;

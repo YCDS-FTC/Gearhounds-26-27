@@ -1,57 +1,93 @@
-package org.firstinspires.ftc.teamcode.Auto;
+package org.firstinspires.ftc.teamcode;
 
-import static com.pedropathing.api.Paths.line;
-
+import static com.pedropathing.api.Paths.*;
 import com.pedropathing.api.Paths;
+
 import com.pedropathing.api.PoseFactory;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
-import com.pedropathing.paths.interpolator.Interpolator;
+import com.pedropathing.ivy.Command;
+import com.pedropathing.ivy.Scheduler;
+import static com.pedropathing.ivy.Scheduler.schedule;
+import static com.pedropathing.ivy.commands.Commands.*;
+import static com.pedropathing.ivy.groups.Groups.sequential;
+import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
-import com.qualcomm.robotcore.eventloop.opmode.OpMode;
+import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 
-@Autonomous
-public class RedSolo2tip extends OpMode {
+import org.firstinspires.ftc.teamcode.pedro.Constants;
+
+@Autonomous(name = "AutoPath", group = "Autonomous")
+public class RedSolo2tip extends LinearOpMode {
+
+    private Follower follower;
 
     private final PoseFactory poseFactory = PoseFactory.degrees();
 
-    private final Pose start = poseFactory.of(34, 7.625, 180);
-    private final Pose path1 = poseFactory.of(9, 8.0616, 180);
-    private final Pose point2 = poseFactory.of(45.9967, 119.8483, 90);
-    private final Pose point2Control1 = poseFactory.of(28.077, 98.1739, 0);
-    private final Pose point2Segment1Heading = poseFactory.of(45.9967, 119.8483, 180);
-    private final Pose point2Segment2Start = poseFactory.of(45.9967, 119.8483, 70);
-    private final Pose point2Segment2End = poseFactory.of(45.9967, 119.8483, 90);
-    private final Pose point3 = poseFactory.of(46, 127, 90);
+    private final Pose start = poseFactory.of(38.3835, 7.625, 180);
+    private final Pose path1 = poseFactory.of(20.9293, 10.0109, 180);
+    private final Pose point2Start = poseFactory.of(20.9293, 10.0109, 190);
+    private final Pose point2 = poseFactory.of(9.7581, 8.5213, 180);
+    private final Pose point3 = poseFactory.of(13.8802, 22.3647, 180);
+    private final Pose point4 = poseFactory.of(43.9311, 118.8839, 72.7062);
+    private final Pose point5 = poseFactory.of(13.1666, 118.1303, 0);
+
+    // Autonomous routine
+    public Command autoRoutine() {
+        return sequential(
+                follow(follower, path1()),
+                follow(follower, path2()),
+                follow(follower, path3()),
+                follow(follower, path4()),
+                follow(follower, path5())
+        );
+    }
+
+    @Override
+    public void runOpMode() {
+        Scheduler.reset();
+        follower = Constants.create(hardwareMap);
+        follower.setPose(start);
+        follower.update();
+
+        waitForStart();
+        schedule(autoRoutine());
+
+        while (opModeIsActive()) {
+            follower.update();
+            Scheduler.execute();
+
+            telemetry.addData("x", follower.pose().x());
+            telemetry.addData("y", follower.pose().y());
+            telemetry.addData("heading", follower.pose().heading());
+
+            if (follower.currentPath() != null) {
+                telemetry.addData("Current path distance remaining", follower.distanceToEndpoint());
+                telemetry.addData("Path number", follower.pathIndex());
+            }
+
+            telemetry.update();
+        }
+    }
 
     public Path path1() {
         return Paths.line(start, path1).linear(start, path1);
     }
 
     public Path path2() {
-        return Paths.curve(path1, point2Control1, point2).heading(Interpolator.piecewise().until(0.05, Interpolator.constant(point2Segment1Heading)).until(1, Interpolator.linear(point2Segment2Start, point2Segment2End)));
+        return Paths.line(point2Start, point2).linear(point2Start, point2);
     }
 
     public Path path3() {
         return Paths.line(point2, point3).constant(point3);
     }
-    public void buildPaths(){
 
+    public Path path4() {
+        return Paths.line(point3, point4).tangent();
     }
 
-    @Override
-    public void init(){
-        buildPaths();
-    }
-
-    @Override
-    public void start(){
-
-    }
-
-    @Override
-    public void loop(){
-
+    public Path path5() {
+        return Paths.line(point4, point5).constant(point5);
     }
 }
