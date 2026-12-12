@@ -61,6 +61,9 @@ public class Turret {
         return ((turretEncoder.getVoltage() - minVoltage)/(maxVoltage-minVoltage) * 360);
     }
 
+    public double getEncoder(){
+        return turretEncoder.getVoltage();
+    }
 
 //    public double getTurretAngle(){
 //        return fold180(getEncoderAngle());
