@@ -1,6 +1,5 @@
 package org.firstinspires.ftc.teamcode;
 
-import static org.firstinspires.ftc.teamcode.utilities.RobotConstants.GATE_CYCLE_TIME_MS;
 import static org.firstinspires.ftc.teamcode.utilities.RobotConstants.shift;
 
 import com.pedropathing.drivetrain.DrivePowers;
@@ -10,7 +9,6 @@ import com.pedropathing.ivy.Scheduler;
 import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
-import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.teamcode.Mechanisms.Gate;
 import org.firstinspires.ftc.teamcode.Mechanisms.Hood;
@@ -38,13 +36,11 @@ public class Teleop extends OpMode {
     VoltageSensor voltageSensor;
     Hood hood;
     ShootingSequence shootingSequence;
+    double[] aim;
     private Follower follower;
     private double offsetHeading;
     private double shooterX;
-    private double robotX;
-    private double robotY;
     private double gamepad1RbTime;
-    double aim[];
 
     @Override
     public void init() {
@@ -54,7 +50,7 @@ public class Teleop extends OpMode {
         shooter = new Shooter(hardwareMap);
         voltageSensor = new VoltageSensor(hardwareMap);
         hood = new Hood(hardwareMap);
-        shootingSequence = new ShootingSequence(gate,transfer,intake);
+        shootingSequence = new ShootingSequence(gate, transfer, intake);
         follower = Constants.create(hardwareMap);
 
 //        assert follower != null;
@@ -70,20 +66,20 @@ public class Teleop extends OpMode {
     @Override
     public void loop() {
 
-        robotX = follower.pose().x();
-        robotY = follower.pose().y();
+        double robotX = follower.pose().x();
+        double robotY = follower.pose().y();
 
 
-        if (isRedAlliance){
-            if(robotY > 72){
+        if (isRedAlliance) {
+            if (robotY > 72) {
                 aim = TurretAiming.getAimPoint(shooterX, TurretAiming.redScoringZones);
-            }else{
+            } else {
                 aim = TurretAiming.getAimPoint(shooterX, TurretAiming.redAudienceZones);
             }
-        }else{
-            if(robotY > 72){
+        } else {
+            if (robotY > 72) {
                 aim = TurretAiming.getAimPoint(shooterX, TurretAiming.blueScoringZones);
-            }else{
+            } else {
                 aim = TurretAiming.getAimPoint(shooterX, TurretAiming.blueAudienceZones);
             }
         }
@@ -121,12 +117,12 @@ public class Teleop extends OpMode {
             }
         }
 
-        if (gamepad1.rightBumperWasPressed()){
+        if (gamepad1.rightBumperWasPressed()) {
             gate.cycleGate();
         }
 
 
-        if (gamepad1.square || gamepad2.triangle){
+        if (gamepad1.square || gamepad2.triangle) {
             transfer.setTransfer(-1);
             intake.setIntake(-1);
         }
