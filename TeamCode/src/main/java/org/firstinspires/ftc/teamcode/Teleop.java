@@ -125,6 +125,7 @@ public class Teleop extends OpMode {
             gate.cycleGate();
         }
 
+
         if (gamepad1.square || gamepad2.triangle){
             transfer.setTransfer(-1);
             intake.setIntake(-1);
