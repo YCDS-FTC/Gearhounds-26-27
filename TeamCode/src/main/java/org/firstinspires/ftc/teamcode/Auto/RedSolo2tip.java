@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode;
+package org.firstinspires.ftc.teamcode.Auto;
 
 import static com.pedropathing.api.Paths.*;
 import com.pedropathing.api.Paths;
@@ -30,8 +30,12 @@ public class RedSolo2tip extends LinearOpMode {
     private final Pose point2Start = poseFactory.of(20.9293, 10.0109, 190);
     private final Pose point2 = poseFactory.of(9.7581, 8.5213, 180);
     private final Pose point3 = poseFactory.of(13.8802, 22.3647, 180);
-    private final Pose point4 = poseFactory.of(43.9311, 118.8839, 72.7062);
-    private final Pose point5 = poseFactory.of(13.1666, 118.1303, 0);
+    private final Pose point4 = poseFactory.of(46.79, 118.8839, 61.9992);
+    private final Pose point4Control1 = poseFactory.of(32.1066, 91.2693, 0);
+    private final Pose point5Start = poseFactory.of(46.79, 118.8839, 76);
+    private final Pose point5 = poseFactory.of(46.7856, 128.37, 90);
+    private final Pose point6 = poseFactory.of(46.79, 118.88, 90);
+    private final Pose point7 = poseFactory.of(13.1666, 118.1303, 0);
 
     // Autonomous routine
     public Command autoRoutine() {
@@ -40,7 +44,9 @@ public class RedSolo2tip extends LinearOpMode {
                 follow(follower, path2()),
                 follow(follower, path3()),
                 follow(follower, path4()),
-                follow(follower, path5())
+                follow(follower, path5()),
+                follow(follower, path6()),
+                follow(follower, path7())
         );
     }
 
@@ -84,10 +90,18 @@ public class RedSolo2tip extends LinearOpMode {
     }
 
     public Path path4() {
-        return Paths.line(point3, point4).tangent();
+        return Paths.curve(point3, point4Control1, point4).tangent();
     }
 
     public Path path5() {
-        return Paths.line(point4, point5).constant(point5);
+        return Paths.line(point5Start, point5).linear(point5Start, point5);
+    }
+
+    public Path path6() {
+        return Paths.line(point5, point6).constant(point6);
+    }
+
+    public Path path7() {
+        return Paths.line(point6, point7).constant(point7);
     }
 }
