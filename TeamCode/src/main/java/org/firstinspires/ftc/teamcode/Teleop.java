@@ -1,6 +1,5 @@
 package org.firstinspires.ftc.teamcode;
 
-import static org.firstinspires.ftc.teamcode.utilities.RobotConstants.GATE_CYCLE_TIME_MS;
 import static org.firstinspires.ftc.teamcode.utilities.RobotConstants.shift;
 
 import com.pedropathing.drivetrain.DrivePowers;
@@ -10,7 +9,6 @@ import com.pedropathing.ivy.Scheduler;
 import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
-import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.teamcode.Mechanisms.Gate;
 import org.firstinspires.ftc.teamcode.Mechanisms.Hood;
@@ -38,8 +36,10 @@ public class Teleop extends OpMode {
     VoltageSensor voltageSensor;
     Hood hood;
     ShootingSequence shootingSequence;
+    double[] aim;
     private Follower follower;
     private double offsetHeading;
+    private double shooterX;
     private double gamepad1RbTime;
 
     @Override
@@ -50,7 +50,7 @@ public class Teleop extends OpMode {
         shooter = new Shooter(hardwareMap);
         voltageSensor = new VoltageSensor(hardwareMap);
         hood = new Hood(hardwareMap);
-        shootingSequence = new ShootingSequence(gate,transfer,intake);
+        shootingSequence = new ShootingSequence(gate, transfer, intake);
         follower = Constants.create(hardwareMap);
 
 //        assert follower != null;
@@ -66,19 +66,34 @@ public class Teleop extends OpMode {
     @Override
     public void loop() {
 
-        //if (on audience side and red aliance){
-        // turretaiming.redAudience Zones
-        // } ect...
+        double robotX = follower.pose().x();
+        double robotY = follower.pose().y();
 
-        double[] aim = TurretAiming.getAimPoint(follower.pose().x(), TurretAiming.redAudienceZones);
+
+        if (isRedAlliance) {
+            if (robotY > 72) {
+                aim = TurretAiming.getAimPoint(shooterX, TurretAiming.redScoringZones);
+            } else {
+                aim = TurretAiming.getAimPoint(shooterX, TurretAiming.redAudienceZones);
+            }
+        } else {
+            if (robotY > 72) {
+                aim = TurretAiming.getAimPoint(shooterX, TurretAiming.blueScoringZones);
+            } else {
+                aim = TurretAiming.getAimPoint(shooterX, TurretAiming.blueAudienceZones);
+            }
+        }
         double aimX = aim[0];
         double aimY = aim[1];
 
         ShotCalculator.ShotCommand bestShot = ShotCalculator.calculateShot(
-                follower.pose().x(), follower.pose().y(),
+                robotX, robotY,
                 Math.toDegrees(follower.pose().heading()),
                 follower.velocity().vx, follower.velocity().vy,
                 aimX, aimY);
+
+        shooterX = bestShot.shooterXInches;
+
 
         double turretAngle = bestShot.turretAngleDegrees;
         double wheelRpm = bestShot.wheelRpm;
@@ -102,13 +117,15 @@ public class Teleop extends OpMode {
             }
         }
 
-//        if (gamepad1.right_bumper){
-//            gamepad1RbTime = ElapsedTime.MILLIS_IN_NANO;
-//        }
-//        if(gamepad1RbTime < GATE_CYCLE_TIME_MS){
-//            shootingSequence.shoot();
-//
-//        }
+        if (gamepad1.rightBumperWasPressed()) {
+            gate.cycleGate();
+        }
+
+
+        if (gamepad1.square || gamepad2.triangle) {
+            transfer.setTransfer(-1);
+            intake.setIntake(-1);
+        }
 
 
         DrivePowers powers = ManualDrive.fieldCentric(
@@ -131,19 +148,11 @@ public class Teleop extends OpMode {
             }
         }
 
-        if (gamepad2.triangleWasPressed()) {
-            intake.setIntake(-1);
-            intake.setIntake(-1);
-        }
-
 
         if (gamepad1.left_trigger > 0.1) {
             shift = 0.3;
         } else shift = 1;
 
-
-        intake.periodic();
-        transfer.periodic();
         Scheduler.execute();
         follower.update();
 

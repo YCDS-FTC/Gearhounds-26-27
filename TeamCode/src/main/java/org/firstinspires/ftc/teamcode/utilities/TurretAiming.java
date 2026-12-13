@@ -25,40 +25,49 @@ public class TurretAiming {
 
     // Measured. Lower red hive tilted up, robot on the audience side.
     public static final Zone[] redAudienceZones = {
-            new Zone(0, 22.75, 0, 40.8, 65, 60),
-            new Zone(22.75, 46.8, 0, 40.8, 68, 59),
-            new Zone(46.8, 70.75, 0, 40.8, 60, 60),
-            new Zone(70.75, 94.75, 0, 40.8, 48.8, 59),
-            new Zone(94.75, 106.75, 0, 40.8, 48, 56)
+            new Zone(0, 22.75, 0, 40.8, 67, 58),
+            new Zone(22.75, 46.8, 0, 40.8, 65, 63),
+            new Zone(46.8, 70.75, 0, 40.8, 60, 64),
+            new Zone(70.75, 94.75, 0, 40.8, 51, 61),
+            new Zone(94.75, 106.75, 0, 40.8, 49, 57),
+            new Zone (106.25,141.5,0,40.8,55,54)
     };
-//
 
-    // Red audience mirrored across the seesaw pivot (y = 72). Upper red hive tilted up.
+    // Field is 144 x 144, centered on (72, 72). The three sets below are mirrors of
+    // redAudienceZones; re-derive them if the measured red audience values change.
+
+    // Red audience mirrored across y = 72 (y -> 144 - y). Upper red hive tilted up.
     public static final Zone[] redScoringZones = {
-            new Zone(0, 22.75, 103.2, 144, 67, 87.78),
-            new Zone(22.75, 46.8, 103.2, 144, 67, 85),
-            new Zone(46.8, 70.75, 103.2, 144, 60, 84),
-            new Zone(70.75, 94.75, 103.2, 144, 48.8, 85),
-            new Zone(94.75, 106.75, 103.2, 144, 48, 88)
+            new Zone(0, 22.75, 103.2, 144, 67, 86),
+            new Zone(22.75, 46.8, 103.2, 144, 65, 81),
+            new Zone(46.8, 70.75, 103.2, 144, 60, 80),
+            new Zone(70.75, 94.75, 103.2, 144, 51, 83),
+            new Zone(94.75, 106.75, 103.2, 144, 49, 87),
+            new Zone(106.25, 141.5, 103.2, 144, 55, 90)
     };
 
-    // Red audience mirrored across x = 72. Lower blue hive tilted up.
+    // Red audience mirrored across x = 72 (x -> 144 - x), order reversed to keep x ascending.
+    // Lower blue hive tilted up.
     public static final Zone[] blueAudienceZones = {
-            new Zone(37.25, 49.25, 0, 40.8, 96, 56),
-            new Zone(49.25, 73.25, 0, 40.8, 95.2, 59),
-            new Zone(73.25, 97.2, 0, 40.8, 84, 60),
-            new Zone(97.2, 121.25, 0, 40.8, 77, 59),
-            new Zone(121.25, 144, 0, 40.8, 77, 56.22)
+            new Zone(2.5, 37.75, 0, 40.8, 89, 54),
+            new Zone(37.25, 49.25, 0, 40.8, 95, 57),
+            new Zone(49.25, 73.25, 0, 40.8, 93, 61),
+            new Zone(73.25, 97.2, 0, 40.8, 84, 64),
+            new Zone(97.2, 121.25, 0, 40.8, 79, 63),
+            new Zone(121.25, 144, 0, 40.8, 77, 58)
     };
 
-    // Red audience rotated 180 degrees around (72, 72). Upper blue hive tilted up.
+    // Red audience rotated 180 degrees around (72, 72) (x -> 144 - x, y -> 144 - y).
+    // Upper blue hive tilted up.
     public static final Zone[] blueScoringZones = {
-            new Zone(37.25, 49.25, 103.2, 144, 96, 88),
-            new Zone(49.25, 73.25, 103.2, 144, 95.2, 85),
-            new Zone(73.25, 97.2, 103.2, 144, 84, 84),
-            new Zone(97.2, 121.25, 103.2, 144, 77, 85),
-            new Zone(121.25, 144, 103.2, 144, 77, 87.78)
+            new Zone(2.5, 37.75, 103.2, 144, 89, 90),
+            new Zone(37.25, 49.25, 103.2, 144, 95, 87),
+            new Zone(49.25, 73.25, 103.2, 144, 93, 83),
+            new Zone(73.25, 97.2, 103.2, 144, 84, 80),
+            new Zone(97.2, 121.25, 103.2, 144, 79, 81),
+            new Zone(121.25, 144, 103.2, 144, 77, 86)
     };
+
 
     public static double[] getAimPoint(double robX, Zone[] zones) {
         Zone first = zones[0];

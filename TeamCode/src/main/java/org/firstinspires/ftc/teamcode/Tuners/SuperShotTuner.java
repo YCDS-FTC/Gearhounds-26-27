@@ -38,6 +38,9 @@ public class SuperShotTuner extends OpMode {
     public static double rpmScale = 1;
     public static double aimX;
     public static double aimY;
+    double[] aim;
+    double desired_aimX;
+    double desired_aimY;
     Turret turret;
     Shooter shooter;
     Hood hood;
@@ -94,15 +97,17 @@ public class SuperShotTuner extends OpMode {
             Scheduler.schedule(flower.flowerDown);
         }
 
-        double[] aim = TurretAiming.getAimPoint(follower.pose().x(), TurretAiming.redAudienceZones);
-        double desired_aimX = aim[0];
-        double desired_aimY = aim[1];
 
         ShotCalculator.ShotCommand testShot = ShotCalculator.calculateShot(
                 follower.pose().x(), follower.pose().y(),
                 Math.toDegrees(follower.pose().heading()),
                 follower.velocity().vx, follower.velocity().vy,
-                aimX, aimY);
+                desired_aimX, desired_aimY);
+
+        aim = TurretAiming.getAimPoint(testShot.shooterXInches, TurretAiming.redAudienceZones);
+
+        desired_aimX = aim[0];
+        desired_aimY = aim[1];
 
         double turretAngle = testShot.turretAngleDegrees;
         double wheelRpm = testShot.wheelRpm;
@@ -130,7 +135,7 @@ public class SuperShotTuner extends OpMode {
         }
 
         if (gamepad1.options) {
-            offsetHeading = follower.pose().heading() - (isRedAlliance? Math.toRadians(180) : 0);
+            offsetHeading = follower.pose().heading();
         }
         DrivePowers powers = ManualDrive.fieldCentric(
                 -gamepad1.left_stick_y * shift,
@@ -198,7 +203,6 @@ public class SuperShotTuner extends OpMode {
         telemetry.addData("Measured RPM", shooter.getRpm());
         telemetry.addData("Measured turret angle (deg)", turret.getTurretAngle());
         telemetry.addData("Turret safeTarget (deg)", turret.safeTarget);
-        telemetry.addData("Turret min/max (deg)", "%.1f / %.1f", RobotConstants.MIN_TURRET_DEG, RobotConstants.MAX_TURRET_DEG);
         telemetry.addData("Battery voltage", voltageSensor.getVoltage());
         telemetry.update();
     }
