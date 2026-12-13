@@ -49,6 +49,6 @@ public final class RobotConstants {
     public static final double SHOOTER_LEFT_OFFSET_INCHES = 0.25; //inches
 
     public static final Pose redResetPose = new Pose(8.375, 133.5, 0);
-    public static final Pose blueResetPose = new Pose(133.5, 8.375, 180);
+    public static final Pose blueResetPose = new Pose(133.5, 8.375, Math.toRadians(180));
 
 }
