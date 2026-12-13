@@ -40,7 +40,11 @@ public class Teleop extends OpMode {
     ShootingSequence shootingSequence;
     private Follower follower;
     private double offsetHeading;
+    private double shooterX;
+    private double robotX;
+    private double robotY;
     private double gamepad1RbTime;
+    double aim[];
 
     @Override
     public void init() {
@@ -66,19 +70,34 @@ public class Teleop extends OpMode {
     @Override
     public void loop() {
 
-        //if (on audience side and red aliance){
-        // turretaiming.redAudience Zones
-        // } ect...
+        robotX = follower.pose().x();
+        robotY = follower.pose().y();
 
-        double[] aim = TurretAiming.getAimPoint(follower.pose().x(), TurretAiming.redAudienceZones);
+
+        if (isRedAlliance){
+            if(robotY > 72){
+                aim = TurretAiming.getAimPoint(shooterX, TurretAiming.redScoringZones);
+            }else{
+                aim = TurretAiming.getAimPoint(shooterX, TurretAiming.redAudienceZones);
+            }
+        }else{
+            if(robotY > 72){
+                aim = TurretAiming.getAimPoint(shooterX, TurretAiming.blueScoringZones);
+            }else{
+                aim = TurretAiming.getAimPoint(shooterX, TurretAiming.blueAudienceZones);
+            }
+        }
         double aimX = aim[0];
         double aimY = aim[1];
 
         ShotCalculator.ShotCommand bestShot = ShotCalculator.calculateShot(
-                follower.pose().x(), follower.pose().y(),
+                robotX, robotY,
                 Math.toDegrees(follower.pose().heading()),
                 follower.velocity().vx, follower.velocity().vy,
                 aimX, aimY);
+
+        shooterX = bestShot.shooterXInches;
+
 
         double turretAngle = bestShot.turretAngleDegrees;
         double wheelRpm = bestShot.wheelRpm;
@@ -102,13 +121,14 @@ public class Teleop extends OpMode {
             }
         }
 
-//        if (gamepad1.right_bumper){
-//            gamepad1RbTime = ElapsedTime.MILLIS_IN_NANO;
-//        }
-//        if(gamepad1RbTime < GATE_CYCLE_TIME_MS){
-//            shootingSequence.shoot();
-//
-//        }
+        if (gamepad1.rightBumperWasPressed()){
+            gate.cycleGate();
+        }
+
+        if (gamepad1.square || gamepad2.triangle){
+            transfer.setTransfer(-1);
+            intake.setIntake(-1);
+        }
 
 
         DrivePowers powers = ManualDrive.fieldCentric(
@@ -131,19 +151,11 @@ public class Teleop extends OpMode {
             }
         }
 
-        if (gamepad2.triangleWasPressed()) {
-            intake.setIntake(-1);
-            intake.setIntake(-1);
-        }
-
 
         if (gamepad1.left_trigger > 0.1) {
             shift = 0.3;
         } else shift = 1;
 
-
-        intake.periodic();
-        transfer.periodic();
         Scheduler.execute();
         follower.update();
 
