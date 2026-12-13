@@ -10,6 +10,7 @@ import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
+import org.firstinspires.ftc.teamcode.Mechanisms.Flower;
 import org.firstinspires.ftc.teamcode.Mechanisms.Gate;
 import org.firstinspires.ftc.teamcode.Mechanisms.Hood;
 import org.firstinspires.ftc.teamcode.Mechanisms.Intake;
@@ -35,6 +36,7 @@ public class Teleop extends OpMode {
     Shooter shooter;
     VoltageSensor voltageSensor;
     Hood hood;
+    Flower flower;
     ShootingSequence shootingSequence;
     double[] aim;
     private Follower follower;
@@ -49,6 +51,7 @@ public class Teleop extends OpMode {
         turret = new Turret(hardwareMap);
         shooter = new Shooter(hardwareMap);
         gate = new Gate(hardwareMap);
+        flower = new Flower(hardwareMap);
         voltageSensor = new VoltageSensor(hardwareMap);
         hood = new Hood(hardwareMap);
         shootingSequence = new ShootingSequence(gate, transfer, intake);
@@ -118,6 +121,12 @@ public class Teleop extends OpMode {
             }
         }
 
+        if(gamepad1.dpadUpWasPressed()||gamepad2.dpadUpWasPressed()){
+            Scheduler.schedule(flower.flowerUp);
+        }
+        if(gamepad1.dpadDownWasPressed()||gamepad2.dpadDownWasPressed()){
+            Scheduler.schedule(flower.flowerDown);
+        }
         if (gamepad1.rightBumperWasPressed()) {
             Scheduler.schedule(gate.cycleGate());
         }

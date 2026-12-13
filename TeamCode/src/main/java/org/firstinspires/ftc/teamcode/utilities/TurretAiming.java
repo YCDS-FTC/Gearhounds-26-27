@@ -49,12 +49,12 @@ public class TurretAiming {
     // Red audience mirrored across x = 72 (x -> 144 - x), order reversed to keep x ascending.
     // Lower blue hive tilted up.
     public static final Zone[] blueAudienceZones = {
-            new Zone(2.5, 37.75, 0, 40.8, 89, 54),
-            new Zone(37.25, 49.25, 0, 40.8, 95, 57),
-            new Zone(49.25, 73.25, 0, 40.8, 93, 61),
+            new Zone(2.5, 37.75, 0, 40.8, 87, 54),
+            new Zone(37.25, 49.25, 0, 40.8, 86, 57),
+            new Zone(49.25, 73.25, 0, 40.8, 85, 61),
             new Zone(73.25, 97.2, 0, 40.8, 84, 64),
-            new Zone(97.2, 121.25, 0, 40.8, 79, 63),
-            new Zone(121.25, 144, 0, 40.8, 77, 58)
+            new Zone(97.2, 121.25, 0, 40.8, 77, 59),
+            new Zone(121.25, 144, 0, 40.8, 76, 58)
     };
 
     // Red audience rotated 180 degrees around (72, 72) (x -> 144 - x, y -> 144 - y).
@@ -64,8 +64,8 @@ public class TurretAiming {
             new Zone(37.25, 49.25, 103.2, 144, 95, 87),
             new Zone(49.25, 73.25, 103.2, 144, 93, 83),
             new Zone(73.25, 97.2, 103.2, 144, 84, 80),
-            new Zone(97.2, 121.25, 103.2, 144, 79, 81),
-            new Zone(121.25, 144, 103.2, 144, 77, 86)
+            new Zone(97.2, 121.25, 103.2, 144, 82, 81),
+            new Zone(121.25, 144, 103.2, 144, 80, 86)
     };
 
 
