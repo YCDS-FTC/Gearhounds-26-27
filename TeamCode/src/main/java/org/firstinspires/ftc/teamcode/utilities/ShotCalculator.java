@@ -120,13 +120,13 @@ public class ShotCalculator {
 		double virtualTargetXMeters = targetXMeters;
 		double virtualTargetYMeters = targetYMeters;
 
-//		for (int round = 0; round < 4; round++) {
-//			double distanceMeters = Math.hypot(virtualTargetXMeters - shooterXMeters,
-//					virtualTargetYMeters - shooterYMeters);
-//			ShotSetting shotSetting = lookupShotSetting(distanceMeters);
-//			virtualTargetXMeters = targetXMeters - robotVelocityXMetersPerSecond * shotSetting.flightTimeSeconds;
-//			virtualTargetYMeters = targetYMeters - robotVelocityYMetersPerSecond * shotSetting.flightTimeSeconds;
-//		}
+		for (int round = 0; round < 4; round++) {
+			double distanceMeters = Math.hypot(virtualTargetXMeters - shooterXMeters,
+					virtualTargetYMeters - shooterYMeters);
+			ShotSetting shotSetting = lookupShotSetting(distanceMeters);
+			virtualTargetXMeters = targetXMeters - robotVelocityXMetersPerSecond * shotSetting.flightTimeSeconds;
+			virtualTargetYMeters = targetYMeters - robotVelocityYMetersPerSecond * shotSetting.flightTimeSeconds;
+		}
 
 		MovingShot movingShot = new MovingShot();
 		movingShot.virtualTargetXMeters = virtualTargetXMeters;

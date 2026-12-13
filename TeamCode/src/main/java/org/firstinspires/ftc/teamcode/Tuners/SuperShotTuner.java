@@ -38,6 +38,9 @@ public class SuperShotTuner extends OpMode {
     public static double rpmScale = 1;
     public static double aimX;
     public static double aimY;
+    double[] aim;
+    double desired_aimX;
+    double desired_aimY;
     Turret turret;
     Shooter shooter;
     Hood hood;
@@ -99,12 +102,12 @@ public class SuperShotTuner extends OpMode {
                 follower.pose().x(), follower.pose().y(),
                 Math.toDegrees(follower.pose().heading()),
                 follower.velocity().vx, follower.velocity().vy,
-                aimX, aimY);
+                desired_aimX, desired_aimY);
 
-        double[] aim = TurretAiming.getAimPoint(testShot.shooterXInches, TurretAiming.redAudienceZones);
-        double desired_aimX = aim[0];
-        double desired_aimY = aim[1];
+        aim = TurretAiming.getAimPoint(testShot.shooterXInches, TurretAiming.redAudienceZones);
 
+        desired_aimX = aim[0];
+        desired_aimY = aim[1];
 
         double turretAngle = testShot.turretAngleDegrees;
         double wheelRpm = testShot.wheelRpm;
