@@ -118,13 +118,13 @@ public class Teleop extends OpMode {
         }
 
         if (gamepad1.rightBumperWasPressed()) {
-            gate.cycleGate();
+            Scheduler.schedule(gate.cycleGate());
         }
 
 
         if (gamepad1.square || gamepad2.triangle) {
-            transfer.setTransfer(-1);
-            intake.setIntake(-1);
+            Scheduler.schedule(transfer.setTransfer(-1));
+            Scheduler.schedule(intake.setIntake(-1));
         }
 
 
@@ -140,11 +140,11 @@ public class Teleop extends OpMode {
 
         if (gamepad2.squareWasPressed()) {
             if (intake.getIntakePower() == 0) {
-                intake.setIntake(1);
-                transfer.setTransfer(1);
+                Scheduler.schedule(intake.setIntake(1));
+                Scheduler.schedule(transfer.setTransfer(1));
             } else {
-                intake.setIntake(0);
-                transfer.setTransfer(0);
+                Scheduler.schedule(intake.setIntake(0));
+                Scheduler.schedule(transfer.setTransfer(0));
             }
         }
 

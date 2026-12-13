@@ -18,7 +18,7 @@ import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 
-@Autonomous(name = "AutoPath", group = "Autonomous")
+@Autonomous(name = "BlueSolo2tip", group = "Autonomous")
 public class BlueSolo2tip extends LinearOpMode {
 
     private Follower follower;
