@@ -48,6 +48,7 @@ public class Teleop extends OpMode {
         intake = new Intake(hardwareMap);
         turret = new Turret(hardwareMap);
         shooter = new Shooter(hardwareMap);
+        gate = new Gate(hardwareMap);
         voltageSensor = new VoltageSensor(hardwareMap);
         hood = new Hood(hardwareMap);
         shootingSequence = new ShootingSequence(gate, transfer, intake);

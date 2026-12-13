@@ -11,21 +11,44 @@ import com.pedropathing.ivy.Command;
 import com.pedropathing.ivy.Scheduler;
 import static com.pedropathing.ivy.Scheduler.schedule;
 import static com.pedropathing.ivy.commands.Commands.*;
+import static com.pedropathing.ivy.groups.Groups.parallel;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 
+import org.firstinspires.ftc.teamcode.Mechanisms.Gate;
+import org.firstinspires.ftc.teamcode.Mechanisms.Hood;
+import org.firstinspires.ftc.teamcode.Mechanisms.Intake;
+import org.firstinspires.ftc.teamcode.Mechanisms.Shooter;
+import org.firstinspires.ftc.teamcode.Mechanisms.ShootingSequence;
+import org.firstinspires.ftc.teamcode.Mechanisms.Transfer;
+import org.firstinspires.ftc.teamcode.Mechanisms.Turret;
+import org.firstinspires.ftc.teamcode.Mechanisms.VoltageSensor;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
+import org.firstinspires.ftc.teamcode.utilities.ShotCalculator;
+import org.firstinspires.ftc.teamcode.utilities.TurretAiming;
 
-@Autonomous(name = "BlueSolo2tip", group = "Autonomous")
+@Autonomous(name = "blueSolo2tip", group = "Autonomous")
 public class BlueSolo2tip extends LinearOpMode {
 
     private Follower follower;
+    Gate gate;
+    Transfer transfer;
+    Intake intake;
+    Turret turret;
+    Shooter shooter;
+    VoltageSensor voltageSensor;
+    Hood hood;
+    ShootingSequence shootingSequence;
 
+    double[] aim;
+    private double shooterX;
+    private boolean isRedAlliance = false;
+    private double turretAngle, wheelRpm, servoPos;
     private final PoseFactory poseFactory = PoseFactory.degrees();
 
-    private final Pose start = poseFactory.of(103.3502, 133.9001, 90);
+    private final Pose start = poseFactory.of(103.3502, 133.9001, 0);
     private final Pose path1 = poseFactory.of(120.6385, 132.6733, 0);
     private final Pose point2Start = poseFactory.of(120.6385, 132.6733, 10);
     private final Pose point2 = poseFactory.of(131.7963, 133.4452, 0);
@@ -40,8 +63,10 @@ public class BlueSolo2tip extends LinearOpMode {
 
     // Autonomous routine
     public Command autoRoutine() {
-        return sequential(
+
+                return sequential(
                 follow(follower, path1()),
+                Scheduler.schedule(intake.setIntake(1)),
                 follow(follower, path2()),
                 follow(follower, path3()),
                 follow(follower, path4()),
@@ -49,14 +74,25 @@ public class BlueSolo2tip extends LinearOpMode {
                 follow(follower, path6()),
                 follow(follower, path7())
         );
+
     }
 
     @Override
     public void runOpMode() {
+        transfer = new Transfer(hardwareMap);
+        intake = new Intake(hardwareMap);
+        turret = new Turret(hardwareMap);
+        shooter = new Shooter(hardwareMap);
+        voltageSensor = new VoltageSensor(hardwareMap);
+        hood = new Hood(hardwareMap);
+        shootingSequence = new ShootingSequence(gate, transfer, intake);
+        gate = new Gate(hardwareMap);
+
         Scheduler.reset();
         follower = Constants.create(hardwareMap);
         follower.setPose(start);
         follower.update();
+
 
         waitForStart();
         schedule(autoRoutine());
@@ -64,6 +100,43 @@ public class BlueSolo2tip extends LinearOpMode {
         while (opModeIsActive()) {
             follower.update();
             Scheduler.execute();
+
+            double robotX = follower.pose().x();
+            double robotY = follower.pose().y();
+
+
+            if (isRedAlliance) {
+                if (robotY > 72) {
+                    aim = TurretAiming.getAimPoint(shooterX, TurretAiming.redScoringZones);
+                } else {
+                    aim = TurretAiming.getAimPoint(shooterX, TurretAiming.redAudienceZones);
+                }
+            } else {
+                if (robotY > 72) {
+                    aim = TurretAiming.getAimPoint(shooterX, TurretAiming.blueScoringZones);
+                } else {
+                    aim = TurretAiming.getAimPoint(shooterX, TurretAiming.blueAudienceZones);
+                }
+            }
+            double aimX = aim[0];
+            double aimY = aim[1];
+
+            ShotCalculator.ShotCommand bestShot = ShotCalculator.calculateShot(
+                    robotX, robotY,
+                    Math.toDegrees(follower.pose().heading()),
+                    follower.velocity().vx, follower.velocity().vy,
+                    aimX, aimY);
+
+            shooterX = bestShot.shooterXInches;
+
+
+             turretAngle = bestShot.turretAngleDegrees;
+             wheelRpm = bestShot.wheelRpm;
+             servoPos = bestShot.servoPosition;
+
+            shooter.periodic(wheelRpm, voltageSensor.getVoltage());
+            turret.periodic(turretAngle);
+            Scheduler.schedule(hood.setHood(servoPos));
 
             telemetry.addData("x", follower.pose().x());
             telemetry.addData("y", follower.pose().y());

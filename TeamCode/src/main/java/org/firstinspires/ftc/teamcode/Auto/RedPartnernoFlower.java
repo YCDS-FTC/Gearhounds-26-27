@@ -24,7 +24,7 @@ public class RedPartnernoFlower extends LinearOpMode {
 
     private final PoseFactory poseFactory = PoseFactory.degrees();
 
-    private final Pose start = poseFactory.of(62.5781, 133.0282, 90);
+    private final Pose start = poseFactory.of(62.5781, 133.0282, 270);
     private final Pose path1 = poseFactory.of(46.18, 125.02, 0);
     private final Pose path1Control1 = poseFactory.of(51.48, 103.96, 0);
     private final Pose point2Start = poseFactory.of(46.18, 125.02, 0);

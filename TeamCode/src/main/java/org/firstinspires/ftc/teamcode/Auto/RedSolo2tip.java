@@ -16,6 +16,14 @@ import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 
+import org.firstinspires.ftc.teamcode.Mechanisms.Gate;
+import org.firstinspires.ftc.teamcode.Mechanisms.Hood;
+import org.firstinspires.ftc.teamcode.Mechanisms.Intake;
+import org.firstinspires.ftc.teamcode.Mechanisms.Shooter;
+import org.firstinspires.ftc.teamcode.Mechanisms.ShootingSequence;
+import org.firstinspires.ftc.teamcode.Mechanisms.Transfer;
+import org.firstinspires.ftc.teamcode.Mechanisms.Turret;
+import org.firstinspires.ftc.teamcode.Mechanisms.VoltageSensor;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 
 @Autonomous(name = "RedSolo2tip", group = "Autonomous")
@@ -24,6 +32,15 @@ public class RedSolo2tip extends LinearOpMode {
     private Follower follower;
 
     private final PoseFactory poseFactory = PoseFactory.degrees();
+
+    Gate gate;
+    Transfer transfer;
+    Intake intake;
+    Turret turret;
+    Shooter shooter;
+    VoltageSensor voltageSensor;
+    Hood hood;
+    ShootingSequence shootingSequence;
 
     private final Pose start = poseFactory.of(38.3835, 7.625, 180);
     private final Pose path1 = poseFactory.of(20.9293, 10.0109, 180);
@@ -52,6 +69,14 @@ public class RedSolo2tip extends LinearOpMode {
 
     @Override
     public void runOpMode() {
+        transfer = new Transfer(hardwareMap);
+        intake = new Intake(hardwareMap);
+        turret = new Turret(hardwareMap);
+        shooter = new Shooter(hardwareMap);
+        voltageSensor = new VoltageSensor(hardwareMap);
+        hood = new Hood(hardwareMap);
+        shootingSequence = new ShootingSequence(gate, transfer, intake);
+
         Scheduler.reset();
         follower = Constants.create(hardwareMap);
         follower.setPose(start);
