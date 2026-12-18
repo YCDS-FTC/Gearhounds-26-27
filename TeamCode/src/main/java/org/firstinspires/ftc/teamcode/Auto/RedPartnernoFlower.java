@@ -54,12 +54,13 @@ public class RedPartnernoFlower extends LinearOpMode {
 
     double[] aim;
     private double shooterX;
-    private boolean isRedAlliance = false;
+    private boolean isRedAlliance = true;
     private double turretAngle, wheelRpm, servoPos;
     // Autonomous routine
     public Command autoRoutine() {
         return sequential(
                 waitMs(5000),
+                flower.flowerUp,
                 intake.setIntake(1),
                 transfer.setTransfer(1),
                 gate.cycleGate(),

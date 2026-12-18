@@ -26,10 +26,10 @@ public class TurretAiming {
     // Measured. Lower red hive tilted up, robot on the audience side.
     public static final Zone[] redAudienceZones = {
             new Zone(0, 22.75, 0, 40.8, 67, 58),
-            new Zone(22.75, 46.8, 0, 40.8, 65, 63),
-            new Zone(46.8, 70.75, 0, 40.8, 60, 64),
-            new Zone(70.75, 94.75, 0, 40.8, 51, 61),
-            new Zone(94.75, 106.75, 0, 40.8, 49, 57),
+            new Zone(22.75, 46.8, 0, 40.8, 65,  59),
+            new Zone(46.8, 70.75, 0, 40.8, 53.58, 60),
+            new Zone(70.75, 94.75, 0, 40.8, 52, 58),
+            new Zone(94.75, 106.75, 0, 40.8, 51, 57),
             new Zone (106.25,141.5,0,40.8,55,54)
     };
 
@@ -39,10 +39,10 @@ public class TurretAiming {
     // Red audience mirrored across y = 72 (y -> 144 - y). Upper red hive tilted up.
     public static final Zone[] redScoringZones = {
             new Zone(0, 22.75, 103.2, 144, 67, 86),
-            new Zone(22.75, 46.8, 103.2, 144, 65, 81),
-            new Zone(46.8, 70.75, 103.2, 144, 60, 80),
-            new Zone(70.75, 94.75, 103.2, 144, 51, 83),
-            new Zone(94.75, 106.75, 103.2, 144, 49, 87),
+            new Zone(22.75, 46.8, 103.2, 144, 65, 84),
+            new Zone(46.8, 70.75, 103.2, 144, 64, 83),
+            new Zone(70.75, 94.75, 103.2, 144, 50.6, 85.3),
+            new Zone(94.75, 106.75, 103.2, 144, 50, 86),
             new Zone(106.25, 141.5, 103.2, 144, 55, 90)
     };
 
@@ -52,8 +52,8 @@ public class TurretAiming {
             new Zone(2.5, 37.75, 0, 40.8, 87, 54),
             new Zone(37.25, 49.25, 0, 40.8, 86, 57),
             new Zone(49.25, 73.25, 0, 40.8, 85, 61),
-            new Zone(73.25, 97.2, 0, 40.8, 84, 64),
-            new Zone(97.2, 121.25, 0, 40.8, 77, 59),
+            new Zone(73.25, 97.2, 0, 40.8, 90, 50),
+            new Zone(97.2, 121.25, 0, 40.8, 81, 56),
             new Zone(121.25, 144, 0, 40.8, 76, 58)
     };
 

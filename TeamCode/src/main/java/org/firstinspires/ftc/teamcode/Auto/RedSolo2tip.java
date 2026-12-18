@@ -60,15 +60,16 @@ public class RedSolo2tip extends LinearOpMode {
     private final Pose point4 = poseFactory.of(46.79, 118.8839, 61.9992);
     private final Pose point4Control1 = poseFactory.of(32.1066, 91.2693, 0);
     private final Pose point5Start = poseFactory.of(46.79, 118.8839, 76);
-    private final Pose point5 = poseFactory.of(46.7856, 128.37, 90);
+    private final Pose point5 = poseFactory.of(46.7856, 126.39, 90);
     private final Pose point6 = poseFactory.of(46.79, 118.88, 90);
-    private final Pose point7 = poseFactory.of(13.1666, 118.1303, 0);
-
+    private final Pose point7 = poseFactory.of(13.78, 93.72, 0);
+    private final Pose point7Control1 = poseFactory.of(28.1411, 87.5488, 0);
     // Autonomous routine
     public Command autoRoutine() {
         return sequential(
                 gate.setGate(RobotConstants.GATE_CLOSED_POSITION),
-                waitMs(3000),
+                flower.flowerUp,
+                waitMs(5000),
                 intake.setIntake(1),
                 transfer.setTransfer(1),
                 gate.cycleGate(),
@@ -194,6 +195,5 @@ public class RedSolo2tip extends LinearOpMode {
     }
 
     public Path path7() {
-        return Paths.line(point6, point7).constant(point7);
-    }
-}
+        return Paths.curve(point6, point7Control1, point7).constant(point7);
+    }}
