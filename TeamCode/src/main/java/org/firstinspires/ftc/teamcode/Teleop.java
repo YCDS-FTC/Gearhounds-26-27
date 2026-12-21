@@ -3,6 +3,7 @@ package org.firstinspires.ftc.teamcode;
 import static org.firstinspires.ftc.teamcode.utilities.RobotConstants.GATE_CLOSED_POSITION;
 import static org.firstinspires.ftc.teamcode.utilities.RobotConstants.shift;
 
+import com.acmerobotics.dashboard.config.Config;
 import com.pedropathing.drivetrain.DrivePowers;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.follower.ManualDrive;
@@ -26,6 +27,7 @@ import org.firstinspires.ftc.teamcode.utilities.RobotConstants;
 import org.firstinspires.ftc.teamcode.utilities.ShotCalculator;
 import org.firstinspires.ftc.teamcode.utilities.TurretAiming;
 
+@Config
 @TeleOp(name = "Teleop", group = "Example")
 public class Teleop extends OpMode {
 
@@ -47,6 +49,7 @@ public class Teleop extends OpMode {
     private double shooterX;
     private double gamepad1RbTime;
 
+    public static double power = 0;
     private double powermultiplier = 1;
     @Override
     public void init() {
@@ -140,6 +143,8 @@ public class Teleop extends OpMode {
             }
         }
 
+        Scheduler.schedule(transfer.setTransfer(power));
+
         if(gamepad1.dpadUpWasPressed()||gamepad2.dpadUpWasPressed()){
             Scheduler.schedule(flower.flowerUp);
         }
@@ -189,6 +194,7 @@ public class Teleop extends OpMode {
         telemetry.addData("RedAlliance", isRedAlliance);
         telemetry.addData("followerHeading", Math.toDegrees(follower.pose().heading()));
         telemetry.addData("offsetHeading", Math.toDegrees(offsetHeading));
+        telemetry.addData("transferVoltage", transfer.getTransferVoltage());
         telemetry.update();
 
     }

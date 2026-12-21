@@ -8,6 +8,8 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 import static com.pedropathing.ivy.commands.Commands.infinite;
 import static com.pedropathing.ivy.commands.Commands.instant;
 
+import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
+
 public class Transfer {
     private DcMotorEx transfer;
     //return false = continue to run
@@ -27,6 +29,11 @@ public class Transfer {
             transfer.setPower(power);
         });
     }
+
+    public double getTransferVoltage(){
+        return transfer.getCurrent(CurrentUnit.AMPS);
+    }
+
 
     public Command periodic() {
         return infinite(() ->{

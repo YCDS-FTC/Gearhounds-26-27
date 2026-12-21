@@ -35,8 +35,8 @@ public final class RobotConstants {
     public static double MIN_HOOD_ANGLE = .999;
     public static double MAX_HOOD_ANGLE = 0.38;
 
-    public static double GATE_OPEN_POSITION = 0.18;
-    public static double GATE_CLOSED_POSITION = 0.05;
+    public static double GATE_OPEN_POSITION = 0.12;
+    public static double GATE_CLOSED_POSITION = 0.01;
     public static double GATE_CYCLE_TIME_MS = 490;
 
     public static double shift = 1;
