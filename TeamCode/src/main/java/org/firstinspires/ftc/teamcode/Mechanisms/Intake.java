@@ -7,6 +7,8 @@ import com.pedropathing.ivy.Command;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
+import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
+
 public class Intake {
     private DcMotorEx intake;
     //return false = continue to run
@@ -42,6 +44,10 @@ public class Intake {
                     break;
             }
         });
+    }
+
+    public double getIntakeVoltage(){
+        return intake.getCurrent(CurrentUnit.AMPS);
     }
 
     public enum intakeState{
