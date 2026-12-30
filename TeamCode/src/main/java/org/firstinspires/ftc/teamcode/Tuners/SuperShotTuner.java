@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.Tuners;
 
+import static org.firstinspires.ftc.teamcode.utilities.RobotConstants.GATE_CLOSED_POSITION;
 import static org.firstinspires.ftc.teamcode.utilities.RobotConstants.shift;
 
 import com.acmerobotics.dashboard.FtcDashboard;
@@ -9,134 +10,154 @@ import com.pedropathing.drivetrain.DrivePowers;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.follower.ManualDrive;
 import com.pedropathing.ivy.Scheduler;
-import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
-import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.eventloop.opmode.Utility;
 
 import org.firstinspires.ftc.teamcode.Mechanisms.Flower;
 import org.firstinspires.ftc.teamcode.Mechanisms.Gate;
 import org.firstinspires.ftc.teamcode.Mechanisms.Hood;
 import org.firstinspires.ftc.teamcode.Mechanisms.Intake;
+import org.firstinspires.ftc.teamcode.Mechanisms.Led;
 import org.firstinspires.ftc.teamcode.Mechanisms.Shooter;
+import org.firstinspires.ftc.teamcode.Mechanisms.ShootingSequence;
 import org.firstinspires.ftc.teamcode.Mechanisms.Transfer;
 import org.firstinspires.ftc.teamcode.Mechanisms.Turret;
 import org.firstinspires.ftc.teamcode.Mechanisms.VoltageSensor;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.utilities.RobotConstants;
+import org.firstinspires.ftc.teamcode.utilities.Shootervalues;
 import org.firstinspires.ftc.teamcode.utilities.ShotCalculator;
 import org.firstinspires.ftc.teamcode.utilities.TurretAiming;
 
 @Config
 @Utility(name = "SuperShotTuner")
 public class SuperShotTuner extends OpMode {
-    private Follower follower;
 
-    private FtcDashboard dashboard;
+    // ---- Tune these in Dashboard ----
+    public static double TestingshooterRpm = 0;
+    public static double hoodAngle = 0.999;
+    public static boolean isRedAlliance = false;
+    public static double rpmScale = 1; // telemetry only
+
+    private Follower follower;
     private double offsetHeading;
-    private boolean isRedAlliance = true;
-    public static double rpmScale = 1;
-    public static double aimX;
-    public static double aimY;
-    double[] aim;
-    double desired_aimX;
-    double desired_aimY;
+    private double shooterX;
+    private double[] aim;
+    private double desired_aimX;
+    private double desired_aimY;
+
+    Gate gate;
+    Transfer transfer;
+    Intake intake;
     Turret turret;
     Shooter shooter;
-    Hood hood;
     VoltageSensor voltageSensor;
-    Intake intake;
-    Transfer transfer;
-    Gate gate;
+    Hood hood;
     Flower flower;
-
+    Led led;
+    ShootingSequence shootingSequence;
+    private Shootervalues shooterValues;
 
     @Override
     public void init() {
-        Scheduler.reset();
-        dashboard = FtcDashboard.getInstance();
-        dashboard.setTelemetryTransmissionInterval(25);
+        FtcDashboard.getInstance().setTelemetryTransmissionInterval(25);
+        transfer = new Transfer(hardwareMap);
+        intake = new Intake(hardwareMap);
         turret = new Turret(hardwareMap);
         shooter = new Shooter(hardwareMap);
-        hood = new Hood(hardwareMap);
-        voltageSensor = new VoltageSensor(hardwareMap);
-        intake = new Intake(hardwareMap);
-        transfer = new Transfer(hardwareMap);
         gate = new Gate(hardwareMap);
+        led = new Led(hardwareMap);
         flower = new Flower(hardwareMap);
+        voltageSensor = new VoltageSensor(hardwareMap);
+        hood = new Hood(hardwareMap);
+        shootingSequence = new ShootingSequence(gate, transfer, intake);
         follower = Constants.create(hardwareMap);
-
+        shooterValues = new Shootervalues();
     }
 
     @Override
     public void start() {
-        Scheduler.schedule(flower.flowerUp);
+        Scheduler.reset();
+        Scheduler.schedule(gate.setGate(GATE_CLOSED_POSITION));
     }
 
     @Override
     public void loop() {
-        follower.update();
+        transfer.periodic();
 
-        if(gamepad1.triangleWasPressed()){
-            Scheduler.schedule(intake.setIntake(1));
-            Scheduler.schedule(transfer.setTransfer(1));
-        }
-        if(gamepad1.circleWasPressed()){
-            Scheduler.schedule(intake.setIntake(0));
-            Scheduler.schedule(transfer.setTransfer(0));
-        }
-        if(gamepad1.rightBumperWasPressed()){
-            Scheduler.schedule(gate.cycleGate());
-        }
+        double robotX = follower.pose().x();
+        double robotY = follower.pose().y();
 
-        if (gamepad1.dpadUpWasPressed()){
-            Scheduler.schedule(flower.flowerUp);
+        if (isRedAlliance) {
+            if (robotY > 72) {
+                aim = TurretAiming.getAimPoint(shooterX, TurretAiming.redScoringZones);
+            } else {
+                aim = TurretAiming.getAimPoint(shooterX, TurretAiming.redAudienceZones);
+            }
+        } else {
+            if (robotY > 72) {
+                aim = TurretAiming.getAimPoint(shooterX, TurretAiming.blueScoringZones);
+            } else {
+                aim = TurretAiming.getAimPoint(shooterX, TurretAiming.blueAudienceZones);
+            }
         }
-
-        if (gamepad1.dpadDownWasPressed()){
-            Scheduler.schedule(flower.flowerDown);
-        }
-
+        double aimX = aim[0];
+        double aimY = aim[1];
 
         ShotCalculator.ShotCommand testShot = ShotCalculator.calculateShot(
-                follower.pose().x(), follower.pose().y(),
+                robotX, robotY,
                 Math.toDegrees(follower.pose().heading()),
                 follower.velocity().vx, follower.velocity().vy,
-                desired_aimX, desired_aimY);
+                aimX, aimY);
 
-        aim = TurretAiming.getAimPoint(testShot.shooterXInches, TurretAiming.redAudienceZones);
-
-        desired_aimX = aim[0];
-        desired_aimY = aim[1];
+        shooterX = testShot.shooterXInches;
 
         double turretAngle = testShot.turretAngleDegrees;
-        double wheelRpm = testShot.wheelRpm;
-        double servoPos = testShot.servoPosition;
+        double wheelRpm = testShot.wheelRpm;   // table value, shown for reference
+        double servoPos = testShot.servoPosition; // table value, shown for reference
+        double distanceToAimPointInches = Math.hypot(aimX - testShot.shooterXInches, aimY - testShot.shooterYInches);
 
 
-        shooter.periodic(wheelRpm * rpmScale, voltageSensor.getVoltage());
-        turret.periodic(turretAngle);
-        Scheduler.schedule(hood.setHood(servoPos));
-        Scheduler.execute();
+        double shootRpm = shooterValues.getShootPower.get(distanceToAimPointInches);
+        double hoodPos = shooterValues.getHoodAngle.get(distanceToAimPointInches);
+        // Manual shooter and hood
+        shooter.periodic(TestingshooterRpm, voltageSensor.getVoltage());
 
-        if(gamepad1.crossWasPressed()){
-            follower.setPose(new Pose(7.625, 8.375, Math.toRadians(90)));
+        if (gamepad2.psWasPressed()) {
+            turret.periodic(0);
+        } else {
+            turret.periodic(turretAngle);
         }
-        if(gamepad1.triangleWasPressed()){
-            Scheduler.schedule(intake.setIntake(1));
-            Scheduler.schedule(transfer.setTransfer(1));
-        }
-        if(gamepad1.circleWasPressed()){
-            Scheduler.schedule(intake.setIntake(0));
-            Scheduler.schedule(transfer.setTransfer(0));
-        }
-        if(gamepad1.rightBumperWasPressed()) {
-            Scheduler.schedule(gate.cycleGate());
-        }
+        Scheduler.schedule(hood.setHood(hoodAngle));
 
         if (gamepad1.options) {
             offsetHeading = follower.pose().heading();
         }
+
+        if (gamepad1.shareWasPressed()) {
+            if (isRedAlliance) {
+                follower.setPose(RobotConstants.redResetPose);
+            } else {
+                follower.setPose(RobotConstants.blueResetPose);
+            }
+        }
+
+        if (gamepad1.dpadUpWasPressed() || gamepad2.dpadUpWasPressed()) {
+            Scheduler.schedule(flower.flowerUp);
+        }
+        if (gamepad1.dpadDownWasPressed() || gamepad2.dpadDownWasPressed()) {
+            Scheduler.schedule(flower.flowerDown);
+        }
+        if (gamepad1.rightBumperWasPressed()) {
+            Scheduler.schedule(shootingSequence.shoot());
+            Scheduler.schedule(led.ledGreen(0.666));
+        }
+
+        if (gamepad1.square || gamepad2.circle) {
+            Scheduler.schedule(transfer.setTransfer(-1));
+            Scheduler.schedule(intake.setIntake(-1));
+        }
+
         DrivePowers powers = ManualDrive.fieldCentric(
                 -gamepad1.left_stick_y * shift,
                 -gamepad1.left_stick_x * shift,
@@ -144,9 +165,23 @@ public class SuperShotTuner extends OpMode {
                 follower.pose().heading() - offsetHeading
         );
 
-
         ManualDrive.driveOrHold(follower, powers);
 
+        if (gamepad2.squareWasPressed()) {
+            Scheduler.schedule(intake.setIntake(0));
+            Scheduler.schedule(transfer.setTransfer(0));
+        }
+        if (gamepad2.triangleWasPressed()) {
+            Scheduler.schedule(intake.setIntake(1));
+            Scheduler.schedule(transfer.setTransfer(1));
+        }
+
+        if (gamepad1.left_trigger > 0.1) {
+            shift = 0.3;
+        } else shift = 1;
+
+        Scheduler.execute();
+        follower.update();
 
         double centeredXInches = follower.pose().x() - 70.75;
         double centeredYInches = follower.pose().y() - 70.75;
@@ -155,11 +190,10 @@ public class SuperShotTuner extends OpMode {
         fieldPacket.put("Robot x", centeredYInches);
         fieldPacket.put("Robot y", -centeredXInches);
         fieldPacket.put("Robot heading", follower.pose().heading() - Math.PI / 2);
-        fieldPacket.put("shooterTarget", wheelRpm);
-        fieldPacket.put("shooterVelocity", shooter.getRpm());
+        fieldPacket.put("shooterTarget", TestingshooterRpm);
+        fieldPacket.put("shooterRpm", shooter.getRpm());
         FtcDashboard.getInstance().sendTelemetryPacket(fieldPacket);
 
-        double distanceToAimPointInches = Math.hypot(aimX - testShot.shooterXInches, aimY - testShot.shooterYInches);
 
         // ---- Inputs to the shot calculator ----
         telemetry.addLine("--- Inputs ---");
@@ -172,6 +206,9 @@ public class SuperShotTuner extends OpMode {
         telemetry.addData("Aim Y (in) [used]", aimY);
         telemetry.addData("Zone aim X (in) [not used]", desired_aimX);
         telemetry.addData("Zone aim Y (in) [not used]", desired_aimY);
+        telemetry.addData("RedAlliance", isRedAlliance);
+        telemetry.addData("offsetHeading", Math.toDegrees(offsetHeading));
+        telemetry.addData("transferVoltage", transfer.getTransferVoltage());
 
         // ---- Shooter position (robot pose + offsets) ----
         telemetry.addLine("--- Shooter position ---");
@@ -195,8 +232,9 @@ public class SuperShotTuner extends OpMode {
         telemetry.addData("Turret angle (deg)", turretAngle);
         telemetry.addData("Wheel RPM (table)", wheelRpm);
         telemetry.addData("RPM scale", rpmScale);
-        telemetry.addData("Wheel RPM (commanded)", wheelRpm * rpmScale);
+        telemetry.addData("Wheel RPM (commanded)", TestingshooterRpm);
         telemetry.addData("Servo pos", servoPos);
+        telemetry.addData("Hood angle (commanded)", hoodAngle);
 
         // ---- Measured ----
         telemetry.addLine("--- Measured ---");
@@ -206,5 +244,4 @@ public class SuperShotTuner extends OpMode {
         telemetry.addData("Battery voltage", voltageSensor.getVoltage());
         telemetry.update();
     }
-
 }

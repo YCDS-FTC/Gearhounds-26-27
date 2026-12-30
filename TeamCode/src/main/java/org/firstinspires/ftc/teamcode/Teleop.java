@@ -79,6 +79,9 @@ public class Teleop extends OpMode {
     @Override
     public void loop() {
 
+
+        transfer.periodic();
+
         double robotX = follower.pose().x();
         double robotY = follower.pose().y();
 
@@ -143,8 +146,6 @@ public class Teleop extends OpMode {
             }
         }
 
-        Scheduler.schedule(transfer.setTransfer(power));
-
         if(gamepad1.dpadUpWasPressed()||gamepad2.dpadUpWasPressed()){
             Scheduler.schedule(flower.flowerUp);
         }
@@ -161,6 +162,7 @@ public class Teleop extends OpMode {
             Scheduler.schedule(transfer.setTransfer(-1));
             Scheduler.schedule(intake.setIntake(-1));
         }
+
 
 
         DrivePowers powers = ManualDrive.fieldCentric(
@@ -191,6 +193,12 @@ public class Teleop extends OpMode {
         Scheduler.execute();
         follower.update();
 
+        telemetry.addLine("--- Inputs ---");
+        telemetry.addData("Robot X (in)", follower.pose().x());
+        telemetry.addData("Robot Y (in)", follower.pose().y());
+        telemetry.addData("Heading (deg)", Math.toDegrees(follower.pose().heading()));
+        telemetry.addData("Aim X (in) [used]", aimX);
+        telemetry.addData("Aim Y (in) [used]", aimY);
         telemetry.addData("RedAlliance", isRedAlliance);
         telemetry.addData("followerHeading", Math.toDegrees(follower.pose().heading()));
         telemetry.addData("offsetHeading", Math.toDegrees(offsetHeading));

@@ -15,7 +15,6 @@ public class Transfer {
     //return false = continue to run
     //return true = stop running
 
-    public transferState transferMode = transferState.transferOff;
     private final double transferReverse = -1;
     private final double transferOn = 1;
     private final double transferOff = 0;
@@ -34,28 +33,39 @@ public class Transfer {
         return transfer.getCurrent(CurrentUnit.AMPS);
     }
 
-
     public Command periodic() {
-        return infinite(() ->{
-            switch (transferMode){
-                case transferOn:
-                    transfer.setPower(transferOn);
-                    break;
-                case transferOff:
-                    transfer.setPower(transferOff);
-                    break;
-                case transferReverse:
-                    transfer.setPower(transferReverse);
-                    break;
+        return infinite(() -> {
+            if (transfer.getCurrent(CurrentUnit.AMPS) > 7) {
+                transfer.setPower(0);
             }
         });
     }
 
-    public enum transferState{
-        transferOn,
-        transferOff,
-        transferReverse
-    }
+
+
+//
+//    public Command periodic() {
+//        return infinite(() ->{
+//            switch (transferMode){
+//                case transferOn:
+//                    transfer.setPower(transferOn);
+//                    break;
+//                case transferOff:
+//                    transfer.setPower(transferOff);
+//                    break;
+//                case transferReverse:
+//                    transfer.setPower(transferReverse);
+//                    break;
+//            }
+//        });
+//    }
+
+
+//    public enum transferState{
+//        transferOn,
+//        transferOff,
+//        transferReverse
+//    }
 
 
 
