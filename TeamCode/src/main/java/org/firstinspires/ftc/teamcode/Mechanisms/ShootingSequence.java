@@ -3,6 +3,8 @@ package org.firstinspires.ftc.teamcode.Mechanisms;
 import com.pedropathing.ivy.Command;
 
 import static com.pedropathing.ivy.groups.Groups.parallel;
+import static com.pedropathing.ivy.commands.Commands.waitMs;
+import static com.pedropathing.ivy.groups.Groups.sequential;
 
 public class ShootingSequence {
     private final Gate gate;
@@ -20,6 +22,19 @@ public class ShootingSequence {
                 gate.cycleGate(),
                 transfer.setTransfer(1),
                 intake.setIntake(1)
+        );
+    }
+
+    public Command shootSlow(double power) {
+        return parallel(
+                gate.cycleGateSlow(),
+                sequential(
+                        transfer.setTransfer(power),
+                        intake.setIntake(power),
+                        waitMs(500),
+                        transfer.setTransfer(1),
+                        intake.setIntake(1)
+                )
         );
     }
 
