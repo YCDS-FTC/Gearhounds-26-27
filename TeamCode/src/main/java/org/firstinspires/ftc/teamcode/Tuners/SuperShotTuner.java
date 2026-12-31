@@ -24,7 +24,6 @@ import org.firstinspires.ftc.teamcode.Mechanisms.VoltageSensor;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.utilities.RobotConstants;
 import org.firstinspires.ftc.teamcode.utilities.ShotCalculator;
-import org.firstinspires.ftc.teamcode.utilities.TurretAiming;
 
 @Config
 @Utility(name = "SuperShotTuner")
@@ -35,8 +34,15 @@ public class SuperShotTuner extends OpMode {
     private double offsetHeading;
     private boolean isRedAlliance = true;
     public static double rpmScale = 1;
+    // true: aim at the zone aim point for tunerAlliance and tunerSide.
+    // false: aim at the point below, which you can change on FTC Dashboard.
+    public static boolean useZones = false;
+    public static ShotCalculator.Alliance tunerAlliance = ShotCalculator.Alliance.RED;
+    public static ShotCalculator.Side tunerSide = ShotCalculator.Side.AUDIENCE;
     public static double aimX;
     public static double aimY;
+    // Must stay inside ShotTableData.HEIGHT_METERS. Outside it, the table's top or bottom row is used.
+    public static double aimHeightMeters = 1.513;
     Turret turret;
     Shooter shooter;
     Hood hood;
@@ -81,15 +87,22 @@ public class SuperShotTuner extends OpMode {
             Scheduler.schedule(gate.setGate(RobotConstants.GATE_CLOSED_POSITION));
         }
 
-        double[] aim = TurretAiming.getAimPoint(follower.pose().x(), TurretAiming.redAudienceZones);
-        double desired_aimX = aim[0];
-        double desired_aimY = aim[1];
+        ShotCalculator.AimPoint zoneAimPoint = ShotCalculator.getAimPoint(follower.pose().x(), follower.pose().y(), tunerAlliance, tunerSide);
 
-        ShotCalculator.ShotCommand testShot = ShotCalculator.calculateShot(
-                follower.pose().x(), follower.pose().y(),
-                Math.toDegrees(follower.pose().heading()),
-                follower.velocity().vx, follower.velocity().vy,
-                aimX, aimY);
+        ShotCalculator.ShotCommand testShot;
+        if (useZones) {
+            testShot = ShotCalculator.calculateShot(
+                    follower.pose().x(), follower.pose().y(),
+                    Math.toDegrees(follower.pose().heading()),
+                    follower.velocity().vx, follower.velocity().vy,
+                    tunerAlliance, tunerSide);
+        } else {
+            testShot = ShotCalculator.calculateShot(
+                    follower.pose().x(), follower.pose().y(),
+                    Math.toDegrees(follower.pose().heading()),
+                    follower.velocity().vx, follower.velocity().vy,
+                    aimX, aimY, aimHeightMeters);
+        }
 
         double turretAngle = testShot.turretAngleDegrees;
         double wheelRpm = testShot.wheelRpm;
@@ -144,7 +157,8 @@ public class SuperShotTuner extends OpMode {
         fieldPacket.put("shooterVelocity", shooter.getRpm());
         FtcDashboard.getInstance().sendTelemetryPacket(fieldPacket);
 
-        double distanceToAimPointInches = Math.hypot(aimX - testShot.shooterXInches, aimY - testShot.shooterYInches);
+        double distanceToAimPointInches = Math.hypot(testShot.aimXInches - testShot.shooterXInches,
+                testShot.aimYInches - testShot.shooterYInches);
 
         // ---- Inputs to the shot calculator ----
         telemetry.addLine("--- Inputs ---");
@@ -153,10 +167,14 @@ public class SuperShotTuner extends OpMode {
         telemetry.addData("Heading (deg)", Math.toDegrees(follower.pose().heading()));
         telemetry.addData("Velocity X (in/s)", follower.velocity().vx);
         telemetry.addData("Velocity Y (in/s)", follower.velocity().vy);
-        telemetry.addData("Aim X (in) [used]", aimX);
-        telemetry.addData("Aim Y (in) [used]", aimY);
-        telemetry.addData("Zone aim X (in) [not used]", desired_aimX);
-        telemetry.addData("Zone aim Y (in) [not used]", desired_aimY);
+        telemetry.addData("Using zones", useZones);
+        telemetry.addData("Aim X (in) [used]", testShot.aimXInches);
+        telemetry.addData("Aim Y (in) [used]", testShot.aimYInches);
+        telemetry.addData("Aim height (m) [used]", testShot.aimHeightMeters);
+        telemetry.addData("Zone aim X (in)", zoneAimPoint.xInches);
+        telemetry.addData("Zone aim Y (in)", zoneAimPoint.yInches);
+        telemetry.addData("Zone aim height (m)", zoneAimPoint.heightMeters);
+        telemetry.addData("Too close (ball goes long)", testShot.tooClose);
 
         // ---- Shooter position (robot pose + offsets) ----
         telemetry.addLine("--- Shooter position ---");

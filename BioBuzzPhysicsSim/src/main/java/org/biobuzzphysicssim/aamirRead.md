@@ -17,7 +17,7 @@ These come from the game manual and field drawings, not from the robot.
 
 | Value                  | Where in code       | How to find it                                                                                                                                                     | Now                 |
 |------------------------|---------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------|---------------------|
-| `TARGET_HEIGHT`        | `GameConstants`     | Height above the floor of the point the ball should pass through, aimed at the middle of the opening. Read it from the field drawings in the manual.               | 1.513 m             |
+| `TARGET_HEIGHT`        | `GameConstants`     | Height above the floor of the point the ball should pass through, aimed at the middle of the opening. Read it from the field drawings in the manual. This is the default aim height for every zone in `AimingZones.java`; a single zone can be given its own height there. | 1.513 m             |
 | `OPENING_WIDTH_INCHES` | `GameConstants`     | Width of the hole the ball passes through, measured in the direction it crosses. Manual Figure 9-11 shows 20, 14 and 7.61 in, so confirm which one is the opening. | 20 in (placeholder) |
 | `marginInches`         | `findBestShot`      | Clearance for rim thickness and aiming error. Start at 1 in and raise it if shots clip the rim.                                                                    | 1 in                |
 
@@ -162,7 +162,7 @@ These are choices, not measurements.
 
 | Value                                   | Where in code                   | How to choose it                                                                                                                                                                                                                                                           | Now                                        |
 |-----------------------------------------|---------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|--------------------------------------------|
-| `minimumDistance` and `maximumDistance` | `buildShotTable` call in `main` | The closest and farthest distances from the shooter to the target where you will ever shoot. Check them against your shooting spots on the field. Distances with no valid shot are skipped, and distances outside the table use the nearest row with no warning. | 0 m to 5.5 m asked; table has 0.95 to 5.5 m |
+| `minimumDistance` and `maximumDistance` | `buildShotTable` call in `main` | The closest and farthest distances from the shooter to the target where you will ever shoot. Check them against your shooting spots on the field. Distances where no height has a valid shot are dropped. Inside the table, a gap in one height row is filled with the nearest real shot. Distances outside the table use the nearest column. Watch `tooClose` for shots closer than the first real shot. | 0 m to 5.5 m asked; table has 0.90 to 4.95 m |
 | `distanceStep`                          | `buildShotTable` call in `main` | Spacing between rows. 0.05 m is plenty, since the robot blends between rows.                                                                                                                                                                                               | 0.05 m                                     |
 | Hood search step                        | `findBestShot` loop             | How finely the hood angle is searched. A smaller step gives a smoother table and takes longer to build, which does not matter because it runs on your computer.                                                                                                            | 0.25 degrees                               |
 
@@ -177,9 +177,42 @@ These are the arguments you pass to `ShotCalculator.calculateShot` every loop. W
 | `robotXInches`, `robotYInches`                                   | inches            | From your localization, in the field frame: origin at the bottom-left corner, +x to the right, +y up the field. The field is 141.5 in square, so measure the start pose and targets on the real field.                                                          |
 | `headingDegrees`                                                 | degrees           | From the same localization. 0 is along +x and it increases counterclockwise. Pedro's `follower.pose().heading()` is in radians, so wrap it in `Math.toDegrees(...)`.                                                                                            |
 | `robotVelocityXInchesPerSecond`, `robotVelocityYInchesPerSecond` | inches per second | The robot's velocity along the field x and y axes, not relative to the robot's front. Use Pedro's `follower.velocity()` (field frame), not `follower.twist()` (robot frame). If you have no velocity yet, use 0 for stationary shots.                            |
-| `targetXInches`, `targetYInches`                                 | inches            | The target's position on the same field frame, read from the field drawing in the manual.                                                                                                                                                                       |
+| `alliance`, `side`                                               | enums             | `ShotCalculator.Alliance.RED` or `BLUE`, and `ShotCalculator.Side.AUDIENCE` (bottom of the field, low y) or `SCORING` (top, high y). Together they pick which of the four spot sets in `AimingZones.java` to aim with. The robot's x and y pick the 3 closest spots in that set. In `Teleop`, gamepad 2 dpad up picks scoring and dpad down picks audience. |
 
-The call returns a `ShotCommand` with `turretAngleDegrees`, `wheelRpm` and `servoPosition`. If the turret or servo moves the wrong way when you connect them, flip the sign or direction once at the hardware, not in the math.
+The call returns a `ShotCommand` with `turretAngleDegrees`, `wheelRpm` and `servoPosition`. It also has `tooClose`, which is true when the shooter is closer to the aim point than the table's first real shot (`FIRST_VALID_DISTANCE_METERS`). That shot will go long. If the turret or servo moves the wrong way when you connect them, flip the sign or direction once at the hardware, not in the math.
+
+There is a second version of `calculateShot` that takes `aimXInches, aimYInches, aimHeightMeters` instead of the alliance and side. It aims at exactly that point. `SuperShotTuner` uses it when `useZones` is false, so you can type any aim point and height on FTC Dashboard.
+
+## Aiming zones and aim height
+
+The aim points live in `AimingZones.java` in the simulator, not in TeamCode. Each set is a list of saved spots. A spot is a robot center position (`robotX`, `robotY` in Pedro inches) and the point to aim at from there (`aimX`, `aimY` in Pedro inches, `aimHeightMeters` above the floor). The robot finds the 3 saved spots closest to its center and blends their aim points, weighted by 1 / distance squared. Standing exactly on a saved spot gives exactly its aim point.
+
+### Zone Editor
+
+The easiest way to change spots is `ZoneEditor` (run its `main` from Android Studio). The window shows:
+
+- **Field (bottom):** a top view drawn to scale from the manual (tiles, frame, HIVE CELLS, loading zones, gardens, flowers). Drag the gray robot to move it, drag the orange dot to move the aim point, and click a saved spot's dot to select it. The hollow circle is the aim point the robot would blend from the saved spots at the current robot position.
+- **Front view (top left):** seen from the audience. Drag to set the aim x and height.
+- **Side view (top right):** seen from the blue wall. Drag to set the aim y and height. The thick line is the raised CELL's opening.
+- **Green line:** the ball's path from the simulator for the current robot spot and aim point. The readout on the right shows the rpm, servo position, launch and entry angles and flight time, or why there is no valid shot.
+
+To build the spots:
+
+1. Pick **Red audience** in the Zone set box.
+2. Drag the robot to a spot you will shoot from, place the aim point, and click **Add spot**. Repeat until the area is covered. To change a saved spot, select it, adjust it, and click **Update selected**.
+3. Click **Mirror red audience to the other 3 sets** to build red scoring, blue audience and blue scoring from the field's symmetry. You can still adjust any set by hand afterward.
+4. Click **Save + build table**. It writes `AimingZones.java` (the old one is kept as `AimingZones.java.bak`) and rebuilds `ShotTableData.java` in TeamCode in about 30 seconds.
+5. Deploy.
+
+The HIVE drawing uses the manual's dimensions (Figures 9-8 to 9-11): pivot 43.95 in above the tiles, 30 degree tilt, CELL opening 20 x 14 in, raised opening from 53.5 to 65.6 in above the tiles. They are in `FieldGeometry.java`. The preview launches from the robot center, so it leaves out the small shooter offset.
+
+### By hand
+
+You can also edit `AimingZones.java` directly and rerun `ShotTableCalculator`. It builds the table for every height from the lowest aim height minus 0.05 m to the highest plus 0.05 m, in 0.05 m steps (`HEIGHT_MARGIN_METERS`, `HEIGHT_STEP_METERS` in `ShotTableCalculator`), and writes the spots and the table into `ShotTableData.java`. The robot blends between distance columns and height rows (bilinear interpolation).
+
+Keep the zone heights close together. Every extra 0.05 m of height range adds another full row to the table. The exporter stops with an error if the table grows past 4000 cells, because Java can't compile a class with arrays that big.
+
+Heights outside the table range use the top or bottom row, so an aim height typed into `SuperShotTuner` should stay inside `HEIGHT_METERS`.
 
 ## Suggested order on the real robot
 

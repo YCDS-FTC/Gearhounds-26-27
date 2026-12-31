@@ -23,13 +23,13 @@ import org.firstinspires.ftc.teamcode.Mechanisms.VoltageSensor;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.utilities.RobotConstants;
 import org.firstinspires.ftc.teamcode.utilities.ShotCalculator;
-import org.firstinspires.ftc.teamcode.utilities.TurretAiming;
 
 @TeleOp(name = "Teleop", group = "Example")
 public class Teleop extends OpMode {
 
     public static Pose startingPose; //See ExampleAuto to understand how to use this
     protected boolean isRedAlliance;
+    protected ShotCalculator.Side targetSide = ShotCalculator.Side.AUDIENCE;
     Gate gate;
     Transfer transfer;
     Intake intake;
@@ -66,19 +66,20 @@ public class Teleop extends OpMode {
     @Override
     public void loop() {
 
-        //if (on audience side and red aliance){
-        // turretaiming.redAudience Zones
-        // } ect...
-
-        double[] aim = TurretAiming.getAimPoint(follower.pose().x(), TurretAiming.redAudienceZones);
-        double aimX = aim[0];
-        double aimY = aim[1];
+        // Gamepad 2 dpad picks which hive to shoot at: up = scoring side (top), down = audience side (bottom)
+        if (gamepad2.dpadUpWasPressed()) {
+            targetSide = ShotCalculator.Side.SCORING;
+        }
+        if (gamepad2.dpadDownWasPressed()) {
+            targetSide = ShotCalculator.Side.AUDIENCE;
+        }
 
         ShotCalculator.ShotCommand bestShot = ShotCalculator.calculateShot(
                 follower.pose().x(), follower.pose().y(),
                 Math.toDegrees(follower.pose().heading()),
                 follower.velocity().vx, follower.velocity().vy,
-                aimX, aimY);
+                isRedAlliance ? ShotCalculator.Alliance.RED : ShotCalculator.Alliance.BLUE,
+                targetSide);
 
         double turretAngle = bestShot.turretAngleDegrees;
         double wheelRpm = bestShot.wheelRpm;
@@ -148,6 +149,8 @@ public class Teleop extends OpMode {
         follower.update();
 
         telemetry.addData("RedAlliance", isRedAlliance);
+        telemetry.addData("Target side", targetSide);
+        telemetry.addData("Too close to shoot", bestShot.tooClose);
         telemetry.addData("followerHeading", Math.toDegrees(follower.pose().heading()));
         telemetry.addData("offsetHeading", Math.toDegrees(offsetHeading));
         telemetry.update();
