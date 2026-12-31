@@ -38,6 +38,7 @@ public final class RobotConstants {
     public static double GATE_OPEN_POSITION = 0.12;
     public static double GATE_CLOSED_POSITION = 0.01;
     public static double GATE_CYCLE_TIME_MS = 490;
+    public static double GATE_CYCLE_TIME_LONG = 700;
 
     public static double shift = 1;
 

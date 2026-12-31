@@ -38,7 +38,8 @@ public class SuperShotTuner extends OpMode {
     public static double hoodAngle = 0.999;
     public static boolean isRedAlliance = false;
     public static double rpmScale = 1; // telemetry only
-
+    public static double transferSpeed = .65;
+    public static double cutoff = 7.3;
     private Follower follower;
     private double offsetHeading;
     private double shooterX;
@@ -79,11 +80,12 @@ public class SuperShotTuner extends OpMode {
     public void start() {
         Scheduler.reset();
         Scheduler.schedule(gate.setGate(GATE_CLOSED_POSITION));
+        Scheduler.schedule(transfer.periodic(() -> cutoff));
+
     }
 
     @Override
     public void loop() {
-        transfer.periodic();
 
         double robotX = follower.pose().x();
         double robotY = follower.pose().y();
@@ -121,14 +123,14 @@ public class SuperShotTuner extends OpMode {
         double shootRpm = shooterValues.getShootPower.get(distanceToAimPointInches);
         double hoodPos = shooterValues.getHoodAngle.get(distanceToAimPointInches);
         // Manual shooter and hood
-        shooter.periodic(TestingshooterRpm, voltageSensor.getVoltage());
+        shooter.periodic(wheelRpm, voltageSensor.getVoltage());
 
         if (gamepad2.psWasPressed()) {
             turret.periodic(0);
         } else {
             turret.periodic(turretAngle);
         }
-        Scheduler.schedule(hood.setHood(hoodAngle));
+        Scheduler.schedule(hood.setHood(servoPos));
 
         if (gamepad1.options) {
             offsetHeading = follower.pose().heading();
@@ -151,6 +153,10 @@ public class SuperShotTuner extends OpMode {
         if (gamepad1.rightBumperWasPressed()) {
             Scheduler.schedule(shootingSequence.shoot());
             Scheduler.schedule(led.ledGreen(0.666));
+        }
+        if(gamepad1.leftBumperWasPressed()){
+            Scheduler.schedule(shootingSequence.shootSlow(transferSpeed));
+
         }
 
         if (gamepad1.square || gamepad2.circle) {
@@ -197,6 +203,7 @@ public class SuperShotTuner extends OpMode {
 
         // ---- Inputs to the shot calculator ----
         telemetry.addLine("--- Inputs ---");
+        telemetry.addData("transferVoltage", transfer.getTransferVoltage());
         telemetry.addData("Robot X (in)", follower.pose().x());
         telemetry.addData("Robot Y (in)", follower.pose().y());
         telemetry.addData("Heading (deg)", Math.toDegrees(follower.pose().heading()));

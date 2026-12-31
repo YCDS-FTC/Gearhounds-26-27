@@ -10,6 +10,8 @@ import static com.pedropathing.ivy.commands.Commands.instant;
 
 import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
 
+import java.util.function.DoubleSupplier;
+
 public class Transfer {
     private DcMotorEx transfer;
     //return false = continue to run
@@ -33,9 +35,10 @@ public class Transfer {
         return transfer.getCurrent(CurrentUnit.AMPS);
     }
 
-    public Command periodic() {
+
+    public Command periodic(DoubleSupplier cutoff) {
         return infinite(() -> {
-            if (transfer.getCurrent(CurrentUnit.AMPS) > 7) {
+            if (transfer.getCurrent(CurrentUnit.AMPS) > cutoff.getAsDouble()) {
                 transfer.setPower(0);
             }
         });

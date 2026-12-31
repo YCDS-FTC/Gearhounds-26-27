@@ -80,7 +80,6 @@ public class Teleop extends OpMode {
     public void loop() {
 
 
-        transfer.periodic();
 
         double robotX = follower.pose().x();
         double robotY = follower.pose().y();
