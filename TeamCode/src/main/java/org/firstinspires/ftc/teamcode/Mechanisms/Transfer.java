@@ -36,9 +36,9 @@ public class Transfer {
     }
 
 
-    public Command periodic(DoubleSupplier cutoff) {
+    public Command periodic() {
         return infinite(() -> {
-            if (transfer.getCurrent(CurrentUnit.AMPS) > cutoff.getAsDouble()) {
+            if (transfer.getCurrent(CurrentUnit.AMPS) > 7.3) {
                 transfer.setPower(0);
             }
         });

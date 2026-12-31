@@ -80,7 +80,7 @@ public class SuperShotTuner extends OpMode {
     public void start() {
         Scheduler.reset();
         Scheduler.schedule(gate.setGate(GATE_CLOSED_POSITION));
-        Scheduler.schedule(transfer.periodic(() -> cutoff));
+        Scheduler.schedule(transfer.periodic());
 
     }
 
@@ -156,7 +156,6 @@ public class SuperShotTuner extends OpMode {
         }
         if(gamepad1.leftBumperWasPressed()){
             Scheduler.schedule(shootingSequence.shootSlow(transferSpeed));
-
         }
 
         if (gamepad1.square || gamepad2.circle) {

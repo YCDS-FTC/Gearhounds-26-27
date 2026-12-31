@@ -30,50 +30,54 @@ public class TurretAiming {
     // Audience side is the bottom of the field (low y), scoring side is the top (high y).
     // Every array must stay in ascending x order for getAimPoint to work.
 
-    // Source set. Lower blue hive tilted up, robot on the audience side.
+    // Field is 141.5 x 141.5, centered on (70.75, 70.75). redAudienceZones is the source set.
+    // The other three sets are mirrors of it; re-derive them if the red audience values change.
+    // The .snap() flags mark the outlier zones, so move them too if the red outliers change.
+
+    // Red audience mirrored across x = 70.75 (x -> 141.5 - x), order reversed to keep x ascending.
+    // Lower blue hive tilted up.
     public static final Zone[] blueAudienceZones = {
-            new Zone(0, 35.25, 0, 40.8, 92.5, 58),
-            new Zone(34.75, 46.75, 0, 40.8, 89, 55),
+            new Zone(0, 35.25, 0, 40.8, 93.5, 58),
+            new Zone(34.75, 46.75, 0, 40.8, 92.5, 55),
             new Zone(46.75, 70.75, 0, 40.8, 89, 57),
-            new Zone(70.75, 94.7, 0, 40.8, 87.92, 60).snap(),
-            new Zone(94.7, 118.75, 0, 40.8, 78, 55),
-            new Zone(118.75, 141.5, 0, 40.8, 76.5, 56)
+            new Zone(70.75, 82.725, 0, 40.8, 90.5, 58).snap(),
+            new Zone(70.75, 82.725, 0, 40.8, 78.5, 58).snap(),
+            new Zone(94.7, 118.75, 0, 40.8, 77, 56),
+            new Zone(118.75, 141.5, 0, 40.8, 75.5, 58)
     };
 
-    // Field is 141.5 x 141.5, centered on (70.75, 70.75). The three sets below are mirrors of
-    // blueAudienceZones; re-derive them if the blue audience values change.
-    // The .snap() flag marks the outlier zone, so move it too if the blue outlier changes.
-
-    // Blue audience mirrored across y = 70.75 (y -> 141.5 - y). Upper blue hive tilted up.
+    // Red audience rotated 180 degrees around (70.75, 70.75) (x -> 141.5 - x, y -> 141.5 - y),
+    // order reversed to keep x ascending. Upper blue hive tilted up.
     public static final Zone[] blueScoringZones = {
-            new Zone(0, 35.25, 100.7, 141.5, 92.5, 83.5),
-            new Zone(34.75, 46.75, 100.7, 141.5, 89, 86.5),
+            new Zone(0, 35.25, 100.7, 141.5, 93.5, 83.5),
+            new Zone(34.75, 46.75, 100.7, 141.5, 92.5, 86.5),
             new Zone(46.75, 70.75, 100.7, 141.5, 89, 84.5),
-            new Zone(70.75, 94.7, 100.7, 141.5, 87.92, 81.5).snap(),
-            new Zone(94.7, 118.75, 100.7, 141.5, 78, 86.5),
-            new Zone(118.75, 141.5, 100.7, 141.5, 76.5, 85.5)
+            new Zone(70.75, 82.725, 100.7, 141.5, 90.5, 83.5).snap(),
+            new Zone(70.75, 82.725, 100.7, 141.5, 78.5, 83.5).snap(),
+            new Zone(94.7, 118.75, 100.7, 141.5, 77, 85.5),
+            new Zone(118.75, 141.5, 100.7, 141.5, 75.5, 83.5)
     };
 
-    // Blue audience mirrored across x = 70.75 (x -> 141.5 - x), order reversed to keep x ascending.
-    // Lower red hive tilted up.
+    // Source set. Lower red hive tilted up, robot on the audience side.
     public static final Zone[] redAudienceZones = {
-            new Zone(0, 22.75, 0, 40.8, 65, 56),
-            new Zone(22.75, 46.8, 0, 40.8, 63.5, 55),
-            new Zone(46.8, 70.75, 0, 40.8, 53.58, 60).snap(),
+            new Zone(0, 22.75, 0, 40.8, 66, 58),
+            new Zone(22.75, 46.8, 0, 40.8, 64.5, 56),
+            new Zone(58.775, 70.75, 0, 40.8, 63, 58).snap(),
+            new Zone(58.775, 70.75, 0, 40.8, 51, 58).snap(),
             new Zone(70.75, 94.75, 0, 40.8, 52.5, 57),
-            new Zone(94.75, 106.75, 0, 40.8, 52.5, 55),
-            new Zone(106.25, 141.5, 0, 40.8, 49, 58)
+            new Zone(94.75, 106.75, 0, 40.8, 49, 55),
+            new Zone(106.25, 141.5, 0, 40.8, 48, 58)
     };
 
-    // Blue audience rotated 180 degrees around (70.75, 70.75) (x -> 141.5 - x, y -> 141.5 - y),
-    // order reversed to keep x ascending. Upper red hive tilted up.
+    // Red audience mirrored across y = 70.75 (y -> 141.5 - y). Upper red hive tilted up.
     public static final Zone[] redScoringZones = {
-            new Zone(0, 22.75, 100.7, 141.5, 65, 85.5),
-            new Zone(22.75, 46.8, 100.7, 141.5, 63.5, 86.5),
-            new Zone(46.8, 70.75, 100.7, 141.5, 53.58, 81.5).snap(),
+            new Zone(0, 22.75, 100.7, 141.5, 66, 83.5),
+            new Zone(22.75, 46.8, 100.7, 141.5, 64.5, 85.5),
+            new Zone(58.775, 70.75, 100.7, 141.5, 63, 83.5).snap(),
+            new Zone(58.775, 70.75, 100.7, 141.5, 51, 83.5).snap(),
             new Zone(70.75, 94.75, 100.7, 141.5, 52.5, 84.5),
-            new Zone(94.75, 106.75, 100.7, 141.5, 52.5, 86.5),
-            new Zone(106.25, 141.5, 100.7, 141.5, 49, 83.5)
+            new Zone(94.75, 106.75, 100.7, 141.5, 49, 86.5),
+            new Zone(106.25, 141.5, 100.7, 141.5, 48, 83.5)
     };
 
     public static double[] getAimPoint(double robX, Zone[] zones) {

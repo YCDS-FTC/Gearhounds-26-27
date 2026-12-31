@@ -74,6 +74,8 @@ public class Teleop extends OpMode {
     public void start() {
         Scheduler.reset();
         Scheduler.schedule(gate.setGate(GATE_CLOSED_POSITION));
+        Scheduler.schedule(transfer.periodic());
+
     }
 
     @Override
@@ -154,6 +156,9 @@ public class Teleop extends OpMode {
         if (gamepad1.rightBumperWasPressed()) {
             Scheduler.schedule(shootingSequence.shoot());
             Scheduler.schedule(led.ledGreen(0.666));
+        }
+        if(gamepad1.leftBumperWasPressed()){
+            Scheduler.schedule(shootingSequence.shootSlow(0.65));
         }
 
 
