@@ -1,8 +1,9 @@
 package org.firstinspires.ftc.teamcode;
 
-import static org.firstinspires.ftc.teamcode.utilities.RobotConstants.GATE_CYCLE_TIME_MS;
+import static org.firstinspires.ftc.teamcode.utilities.RobotConstants.GATE_CLOSED_POSITION;
 import static org.firstinspires.ftc.teamcode.utilities.RobotConstants.shift;
 
+import com.acmerobotics.dashboard.config.Config;
 import com.pedropathing.drivetrain.DrivePowers;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.follower.ManualDrive;
@@ -10,11 +11,12 @@ import com.pedropathing.ivy.Scheduler;
 import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
-import com.qualcomm.robotcore.util.ElapsedTime;
 
+import org.firstinspires.ftc.teamcode.Mechanisms.Flower;
 import org.firstinspires.ftc.teamcode.Mechanisms.Gate;
 import org.firstinspires.ftc.teamcode.Mechanisms.Hood;
 import org.firstinspires.ftc.teamcode.Mechanisms.Intake;
+import org.firstinspires.ftc.teamcode.Mechanisms.Led;
 import org.firstinspires.ftc.teamcode.Mechanisms.Shooter;
 import org.firstinspires.ftc.teamcode.Mechanisms.ShootingSequence;
 import org.firstinspires.ftc.teamcode.Mechanisms.Transfer;
@@ -24,6 +26,7 @@ import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.utilities.RobotConstants;
 import org.firstinspires.ftc.teamcode.utilities.ShotCalculator;
 
+@Config
 @TeleOp(name = "Teleop", group = "Example")
 public class Teleop extends OpMode {
 
@@ -37,20 +40,27 @@ public class Teleop extends OpMode {
     Shooter shooter;
     VoltageSensor voltageSensor;
     Hood hood;
+    Flower flower;
+    Led led;
     ShootingSequence shootingSequence;
     private Follower follower;
     private double offsetHeading;
     private double gamepad1RbTime;
 
+    public static double power = 0;
+    private double powermultiplier = 1;
     @Override
     public void init() {
         transfer = new Transfer(hardwareMap);
         intake = new Intake(hardwareMap);
         turret = new Turret(hardwareMap);
         shooter = new Shooter(hardwareMap);
+        gate = new Gate(hardwareMap);
+        led = new Led(hardwareMap);
+        flower = new Flower(hardwareMap);
         voltageSensor = new VoltageSensor(hardwareMap);
         hood = new Hood(hardwareMap);
-        shootingSequence = new ShootingSequence(gate,transfer,intake);
+        shootingSequence = new ShootingSequence(gate, transfer, intake);
         follower = Constants.create(hardwareMap);
 
 //        assert follower != null;
@@ -61,6 +71,9 @@ public class Teleop extends OpMode {
     @Override
     public void start() {
         Scheduler.reset();
+        Scheduler.schedule(gate.setGate(GATE_CLOSED_POSITION));
+        Scheduler.schedule(transfer.periodic());
+
     }
 
     @Override
@@ -81,13 +94,27 @@ public class Teleop extends OpMode {
                 isRedAlliance ? ShotCalculator.Alliance.RED : ShotCalculator.Alliance.BLUE,
                 targetSide);
 
+        double shooterX = bestShot.shooterXInches;
+
+
         double turretAngle = bestShot.turretAngleDegrees;
         double wheelRpm = bestShot.wheelRpm;
         double servoPos = bestShot.servoPosition;
 
+        if(gamepad2.rightBumperWasPressed()){
+            powermultiplier += 0.01;
+        }
+        if(gamepad2.leftBumperWasPressed()){
+            powermultiplier -= 0.01;
 
-        shooter.periodic(wheelRpm, voltageSensor.getVoltage());
-        turret.periodic(turretAngle);
+        }
+        shooter.periodic(wheelRpm * powermultiplier, voltageSensor.getVoltage());
+
+        if(gamepad2.psWasPressed()){
+            turret.periodic(0);
+        }else{
+            turret.periodic(turretAngle);
+        }
         Scheduler.schedule(hood.setHood(servoPos));
 
         if (gamepad1.options) {
@@ -103,13 +130,26 @@ public class Teleop extends OpMode {
             }
         }
 
-//        if (gamepad1.right_bumper){
-//            gamepad1RbTime = ElapsedTime.MILLIS_IN_NANO;
-//        }
-//        if(gamepad1RbTime < GATE_CYCLE_TIME_MS){
-//            shootingSequence.shoot();
-//
-//        }
+        if(gamepad1.dpadUpWasPressed()||gamepad2.dpadUpWasPressed()){
+            Scheduler.schedule(flower.flowerUp);
+        }
+        if(gamepad1.dpadDownWasPressed()||gamepad2.dpadDownWasPressed()){
+            Scheduler.schedule(flower.flowerDown);
+        }
+        if (gamepad1.rightBumperWasPressed()) {
+            Scheduler.schedule(shootingSequence.shoot());
+            Scheduler.schedule(led.ledGreen(0.666));
+        }
+        if(gamepad1.leftBumperWasPressed()){
+            Scheduler.schedule(shootingSequence.shootSlow(0.65));
+        }
+
+
+        if (gamepad1.square || gamepad2.circle) {
+            Scheduler.schedule(transfer.setTransfer(-1));
+            Scheduler.schedule(intake.setIntake(-1));
+        }
+
 
 
         DrivePowers powers = ManualDrive.fieldCentric(
@@ -123,18 +163,13 @@ public class Teleop extends OpMode {
         ManualDrive.driveOrHold(follower, powers);
 
         if (gamepad2.squareWasPressed()) {
-            if (intake.getIntakePower() == 0) {
-                intake.setIntake(1);
-                transfer.setTransfer(1);
-            } else {
-                intake.setIntake(0);
-                transfer.setTransfer(0);
+                Scheduler.schedule(intake.setIntake(0));
+                Scheduler.schedule(transfer.setTransfer(0));
             }
-        }
+        if(gamepad2.triangleWasPressed()){
+            Scheduler.schedule(intake.setIntake(1));
+            Scheduler.schedule(transfer.setTransfer(1));
 
-        if (gamepad2.triangleWasPressed()) {
-            intake.setIntake(-1);
-            intake.setIntake(-1);
         }
 
 
@@ -142,17 +177,19 @@ public class Teleop extends OpMode {
             shift = 0.3;
         } else shift = 1;
 
-
-        intake.periodic();
-        transfer.periodic();
         Scheduler.execute();
         follower.update();
 
+        telemetry.addLine("--- Inputs ---");
+        telemetry.addData("Robot X (in)", follower.pose().x());
+        telemetry.addData("Robot Y (in)", follower.pose().y());
+        telemetry.addData("Heading (deg)", Math.toDegrees(follower.pose().heading()));
         telemetry.addData("RedAlliance", isRedAlliance);
         telemetry.addData("Target side", targetSide);
         telemetry.addData("Too close to shoot", bestShot.tooClose);
         telemetry.addData("followerHeading", Math.toDegrees(follower.pose().heading()));
         telemetry.addData("offsetHeading", Math.toDegrees(offsetHeading));
+        telemetry.addData("transferVoltage", transfer.getTransferVoltage());
         telemetry.update();
 
     }

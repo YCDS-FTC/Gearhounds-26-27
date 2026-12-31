@@ -10,7 +10,7 @@ public final class RobotConstants {
     public static double SHOOT_P = 0.0154;
     public static double SHOOT_I = 0.001;
     public static double SHOOT_D = 0;
-    public static double SHOOT_F = 0.000431;
+    public static double SHOOT_F = 0.00044;
     public static final double SHOOTER_TICKS_PER_REVOLUTION = 28;
 
     public static double TURRET_P = 0.03;
@@ -23,7 +23,7 @@ public final class RobotConstants {
 
     //Point the turret forward and put the angle that it returns in here to set that as the zero point
     //TURRET_OFFSET_DEG should be at 0 when you do that lowk
-    public static double TURRET_OFFSET_DEG = 351.45;
+    public static double TURRET_OFFSET_DEG = 177.05;
     public static boolean TURRET_DIRECTION_REVERSED = true;
     // Angle from the robot's front (Pedro heading direction) to where the turret points at 0.
     // Counterclockwise positive, seen from above. Example: turret 0 points out the left side = 90.
@@ -31,15 +31,14 @@ public final class RobotConstants {
     public static double turretMaxDegees = 170;
     public static double minVoltage = 0.014;
     public static double maxVoltage = 3.257;
-    public static double MIN_TURRET_DEG = -70;
-    public static double MAX_TURRET_DEG = 40;
 
     public static double MIN_HOOD_ANGLE = .999;
     public static double MAX_HOOD_ANGLE = 0.38;
 
-    public static double GATE_OPEN_POSITION = 0.79;
-    public static double GATE_CLOSED_POSITION = 0.753;
-    public static double GATE_CYCLE_TIME_MS = 367;
+    public static double GATE_OPEN_POSITION = 0.12;
+    public static double GATE_CLOSED_POSITION = 0.01;
+    public static double GATE_CYCLE_TIME_MS = 490;
+    public static double GATE_CYCLE_TIME_LONG = 700;
 
     public static double shift = 1;
 
@@ -51,6 +50,6 @@ public final class RobotConstants {
     public static final double SHOOTER_LEFT_OFFSET_INCHES = 0.25; //inches
 
     public static final Pose redResetPose = new Pose(8.375, 133.5, 0);
-    public static final Pose blueResetPose = new Pose(133.5, 8.375, 180);
+    public static final Pose blueResetPose = new Pose(133.5, 8.375, Math.toRadians(180));
 
 }
