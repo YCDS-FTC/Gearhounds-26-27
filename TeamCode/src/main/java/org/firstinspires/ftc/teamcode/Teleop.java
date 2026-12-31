@@ -138,11 +138,14 @@ public class Teleop extends OpMode {
         }
 
 
+        double driverHeading = follower.pose().heading() - offsetHeading;
+        double[] drive = snapStick(-gamepad1.left_stick_y, -gamepad1.left_stick_x, driverHeading);
+
         DrivePowers powers = ManualDrive.fieldCentric(
-                -gamepad1.left_stick_y * shift,
-                -gamepad1.left_stick_x * shift,
+                drive[0] * shift,
+                drive[1] * shift,
                 -gamepad1.right_stick_x * shift,
-                follower.pose().heading() - offsetHeading
+                driverHeading
         );
 
 
@@ -171,6 +174,29 @@ public class Teleop extends OpMode {
         telemetry.addData("offsetHeading", Math.toDegrees(offsetHeading));
         telemetry.update();
 
+    }
+
+    /**
+     * Field-centric stick in, field-centric stick out. If the stick points within
+     * DRIVE_SNAP_DEG of the ROBOT's own forward/back/left/right (wherever the robot is
+     * facing), snap it onto that line so the robot drives purely straight or purely strafes.
+     * Keeps the stick's magnitude, so speed doesn't change.
+     *
+     * @param robotHeading robot heading relative to the driver frame, radians, CCW positive
+     */
+    private static double[] snapStick(double forward, double strafe, double robotHeading) {
+        double magnitude = Math.hypot(forward, strafe);
+        if (magnitude < 1e-6 || RobotConstants.DRIVE_SNAP_DEG <= 0) {
+            return new double[]{forward, strafe};
+        }
+        double angle = Math.atan2(strafe, forward);
+        // Stick direction measured from the robot's front
+        double relative = angle - robotHeading;
+        double nearestAxis = Math.round(relative / (Math.PI / 2)) * (Math.PI / 2);
+        if (Math.abs(relative - nearestAxis) <= Math.toRadians(RobotConstants.DRIVE_SNAP_DEG)) {
+            angle = robotHeading + nearestAxis;
+        }
+        return new double[]{magnitude * Math.cos(angle), magnitude * Math.sin(angle)};
     }
 
 }

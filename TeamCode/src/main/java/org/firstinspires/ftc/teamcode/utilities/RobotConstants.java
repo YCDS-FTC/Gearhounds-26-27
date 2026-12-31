@@ -18,6 +18,10 @@ public final class RobotConstants {
     public static double TURRET_D = 0.0012;
     public static double TURRET_F = 0;
 
+    // Teleop: if the left stick is within this many degrees of the robot's own
+    // forward/back/left/right, drive exactly along that axis. 0 turns it off.
+    public static double DRIVE_SNAP_DEG = 10;
+
 
     /// Turret needs to go counter clockwise when given an increasing angle alue
 
