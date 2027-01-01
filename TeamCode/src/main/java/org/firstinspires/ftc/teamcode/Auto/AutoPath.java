@@ -28,7 +28,6 @@ import org.firstinspires.ftc.teamcode.Mechanisms.VoltageSensor;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.utilities.RobotConstants;
 import org.firstinspires.ftc.teamcode.utilities.ShotCalculator;
-import org.firstinspires.ftc.teamcode.utilities.TurretAiming;
 
 @Autonomous(name = "AutoPath", group = "Autonomous")
 public class AutoPath extends LinearOpMode {
@@ -56,8 +55,6 @@ public class AutoPath extends LinearOpMode {
     ShootingSequence shootingSequence;
     Flower flower;
 
-    double[] aim;
-    private double shooterX;
     private boolean isRedAlliance = false;
     private double turretAngle, wheelRpm, servoPos;
 
@@ -111,31 +108,14 @@ public class AutoPath extends LinearOpMode {
             double robotX = follower.pose().x();
             double robotY = follower.pose().y();
 
-
-            if (isRedAlliance) {
-                if (robotY > 72) {
-                    aim = TurretAiming.getAimPoint(shooterX, TurretAiming.redScoringZones);
-                } else {
-                    aim = TurretAiming.getAimPoint(shooterX, TurretAiming.redAudienceZones);
-                }
-            } else {
-                if (robotY > 72) {
-                    aim = TurretAiming.getAimPoint(shooterX, TurretAiming.blueScoringZones);
-                } else {
-                    aim = TurretAiming.getAimPoint(shooterX, TurretAiming.blueAudienceZones);
-                }
-            }
-            double aimX = aim[0];
-            double aimY = aim[1];
+            ShotCalculator.Side targetSide = robotY > 72 ? ShotCalculator.Side.SCORING : ShotCalculator.Side.AUDIENCE;
 
             ShotCalculator.ShotCommand bestShot = ShotCalculator.calculateShot(
                     robotX, robotY,
                     Math.toDegrees(follower.pose().heading()),
                     follower.velocity().vx, follower.velocity().vy,
-                    aimX, aimY);
-
-            shooterX = bestShot.shooterXInches;
-
+                    isRedAlliance ? ShotCalculator.Alliance.RED : ShotCalculator.Alliance.BLUE,
+                    targetSide);
 
             turretAngle = bestShot.turretAngleDegrees;
             wheelRpm = bestShot.wheelRpm;
