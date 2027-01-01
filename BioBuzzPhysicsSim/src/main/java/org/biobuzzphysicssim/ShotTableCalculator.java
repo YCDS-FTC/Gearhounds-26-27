@@ -179,38 +179,53 @@ public class ShotTableCalculator {
     static final double MINIMUM_ENTRY_ANGLE_DEGREES = FieldGeometry.flattestEntryAngleDegrees(
             MAXIMUM_APPROACH_ANGLE_DEGREES, (GameConstants.BALL_DIAMETER_INCHES + marginInches) / 2);
 
+    // The hood angle is first searched in these steps, then the step is halved until it is smaller than the finest step.
+    // The finest step moves the hood servo by less than 0.0001, the last digit in the robot's table.
+    static final double HOOD_SEARCH_STEP_DEGREES = 0.25;
+    static final double FINEST_HOOD_STEP_DEGREES = 0.004;
+
+    /** Finds the slowest shot that reaches the target and comes in steeply enough, or null if there is none. */
     static BestShot findBestShot(double distanceToTarget, double targetHeight){
-
-        double maximumLaunchSpeed = 0.85 * RobotConstants.speedEfficiency * Math.PI * RobotConstants.wheelDiameterMeters * RobotConstants.MAXIMUM_FLYWHEEL_RPM / 60;
-
-
         BestShot bestShot = null;
+        for (double launchAngleDegrees = RobotConstants.minimumHoodAngleDegrees; launchAngleDegrees <= RobotConstants.maximumHoodAngleDegrees; launchAngleDegrees += HOOD_SEARCH_STEP_DEGREES) {
+            bestShot = betterShot(bestShot, launchAngleDegrees, distanceToTarget, targetHeight);
+        }
+        if (bestShot == null) return null;
 
-        for(double launchAngleDegrees = RobotConstants.minimumHoodAngleDegrees; launchAngleDegrees <= RobotConstants.maximumHoodAngleDegrees; launchAngleDegrees +=0.25){//change that 0.25 to be 1 if it gets to laggy
-            double launchHeight = RobotConstants.launchHeightMeters(launchAngleDegrees);
-            // Only a slower shot than the best one so far is useful, so skip this angle right away if it needs more speed
-            double fastestUsefulSpeed = bestShot == null ? maximumLaunchSpeed : bestShot.launchSpeed;
-            double launchSpeed = calculateLaunchSpeedWithDrag(distanceToTarget, targetHeight, launchHeight, launchAngleDegrees, fastestUsefulSpeed);
-
-            if(launchSpeed < 0){
-                continue;
-            }
-
-            ShotTableCalculator.FlightResult flightResult = simulateFlight(launchSpeed, launchAngleDegrees, distanceToTarget, launchHeight);
-
-            if(flightResult.entryAngleDegrees < MINIMUM_ENTRY_ANGLE_DEGREES){
-                continue;
-            }
-
-            if(bestShot == null || launchSpeed < bestShot.launchSpeed){
-                bestShot = new BestShot();
-                bestShot.launchAngleDegrees = launchAngleDegrees;
-                bestShot.launchSpeed = launchSpeed;
-                bestShot.entryAngleDegrees = flightResult.entryAngleDegrees;
-                bestShot.flightTimeSeconds = flightResult.flightTimeSeconds;
-            }
+        // The best angle is less than one step away, so look a little to each side with smaller and smaller steps
+        for (double stepDegrees = HOOD_SEARCH_STEP_DEGREES / 2; stepDegrees > FINEST_HOOD_STEP_DEGREES / 2; stepDegrees /= 2) {
+            double middleAngleDegrees = bestShot.launchAngleDegrees;
+            bestShot = betterShot(bestShot, middleAngleDegrees - stepDegrees, distanceToTarget, targetHeight);
+            bestShot = betterShot(bestShot, middleAngleDegrees + stepDegrees, distanceToTarget, targetHeight);
         }
         return bestShot;
+    }
+
+    /** Tries one hood angle. Returns its shot if it works and is slower than the best shot so far, otherwise the best shot so far. */
+    private static BestShot betterShot(BestShot bestShot, double launchAngleDegrees, double distanceToTarget, double targetHeight){
+        if (launchAngleDegrees < RobotConstants.minimumHoodAngleDegrees || launchAngleDegrees > RobotConstants.maximumHoodAngleDegrees) {
+            return bestShot;
+        }
+        double maximumLaunchSpeed = 0.85 * RobotConstants.speedEfficiency * Math.PI * RobotConstants.wheelDiameterMeters * RobotConstants.MAXIMUM_FLYWHEEL_RPM / 60;
+        double launchHeight = RobotConstants.launchHeightMeters(launchAngleDegrees);
+        // Only a slower shot than the best one so far is useful, so skip this angle right away if it needs more speed
+        double fastestUsefulSpeed = bestShot == null ? maximumLaunchSpeed : bestShot.launchSpeed;
+        double launchSpeed = calculateLaunchSpeedWithDrag(distanceToTarget, targetHeight, launchHeight, launchAngleDegrees, fastestUsefulSpeed);
+        if (launchSpeed < 0 || (bestShot != null && launchSpeed >= bestShot.launchSpeed)) {
+            return bestShot;
+        }
+
+        FlightResult flightResult = simulateFlight(launchSpeed, launchAngleDegrees, distanceToTarget, launchHeight);
+        if (flightResult.entryAngleDegrees < MINIMUM_ENTRY_ANGLE_DEGREES) {
+            return bestShot;
+        }
+
+        BestShot newShot = new BestShot();
+        newShot.launchAngleDegrees = launchAngleDegrees;
+        newShot.launchSpeed = launchSpeed;
+        newShot.entryAngleDegrees = flightResult.entryAngleDegrees;
+        newShot.flightTimeSeconds = flightResult.flightTimeSeconds;
+        return newShot;
     }
 
     /** Best shots for every target height (rows) and distance (columns). Every cell is filled. */
