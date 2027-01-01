@@ -5,6 +5,8 @@ import java.io.IOException;
 import java.io.PrintWriter;
 import java.nio.file.Files;
 import java.nio.file.StandardCopyOption;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.Locale;
 
 /**
@@ -95,7 +97,7 @@ public class ShotTableExporter {
 			writer.println("package org.firstinspires.ftc.teamcode.utilities;");
 			writer.println();
 			writer.println("public class ShotTableData {");
-
+            writer.println("/// *** Last calculated: " + LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd h:mm:ss a", Locale.US)) + " ***");
 			writer.println("    // Horizontal distance from the shooter to the aim point, in meters (table columns)");
 			writeArray(writer, "DISTANCE_METERS", shotTable.distancesMeters, "%.3f");
 

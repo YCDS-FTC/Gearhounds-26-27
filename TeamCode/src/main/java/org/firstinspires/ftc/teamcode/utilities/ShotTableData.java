@@ -3,6 +3,7 @@
 package org.firstinspires.ftc.teamcode.utilities;
 
 public class ShotTableData {
+/// *** Last calculated: 2027-01-01 2:53:59 AM ***
     // Horizontal distance from the shooter to the aim point, in meters (table columns)
     public static final double[] DISTANCE_METERS = {
         0.750, 0.800, 0.850, 0.900, 0.950, 1.000, 1.050, 1.100, 1.150, 1.200,
