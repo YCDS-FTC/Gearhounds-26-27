@@ -206,7 +206,7 @@ To build the spots:
 1. Pick **Red audience** in the Zone set box.
 2. Drag the robot to a spot you will shoot from, place the aim point, and click **Add spot**. Repeat until the area is covered. To change a saved spot, select it, adjust it, and click **Update selected**.
 3. Click **Mirror red audience to the other 3 sets** to build red scoring, blue audience and blue scoring from the field's symmetry. You can still adjust any set by hand afterward.
-4. Click **Save + build table**. It writes `AimingZones.java` (the old one is kept as `AimingZones.java.bak`) and rebuilds `ShotTableData.java` in TeamCode in about 15 seconds.
+4. Click **Save + build table**. It writes `AimingZones.java` (the old one is kept as `AimingZones.java.bak`) and rebuilds `ShotTableData.java` in TeamCode in a few seconds.
 5. Deploy.
 
 The HIVE drawing uses the manual's dimensions (Figures 9-8 to 9-11): pivot 43.95 in above the tiles, 30 degree tilt, CELL opening 20 x 14 in, raised opening from 53.5 to 65.6 in above the tiles. They are in `FieldGeometry.java`. The preview launches from the robot center, so it leaves out the small shooter offset.

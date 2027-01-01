@@ -103,6 +103,7 @@ public class ZoneEditor extends JFrame {
 		return thread;
 	});
 	private final AtomicInteger previewVersion = new AtomicInteger();
+	private int shownPreviewVersion = 0;   // request number of the preview on screen
 
 	// ---------- Widgets ----------
 	private final FieldView fieldView = new FieldView();
@@ -431,7 +432,7 @@ public class ZoneEditor extends JFrame {
 			return;
 		}
 		saveButton.setEnabled(false);
-		status("Saving and building the table (about 15 seconds)...");
+		status("Saving and building the table (a few seconds)...");
 		new SwingWorker<String, Void>() {
 			@Override
 			protected String doInBackground() throws Exception {
@@ -552,7 +553,8 @@ public class ZoneEditor extends JFrame {
 		return Math.max(minimum, Math.min(maximum, value));
 	}
 
-	/** Runs the simulator for the current spot on a background thread. Only the newest request is shown. */
+	/** Runs the simulator for the current spot on a background thread. While you drag, each finished shot is shown even if
+	 * a newer one is waiting, so the ball path keeps moving. Waiting requests that are already out of date are skipped. */
 	private void requestPreview() {
 		final int version = previewVersion.incrementAndGet();
 		final double fromX = robotX, fromY = robotY, toX = aimX, toY = aimY, height = aimHeightMeters;
@@ -562,7 +564,8 @@ public class ZoneEditor extends JFrame {
 			if (version != previewVersion.get()) return;   // a newer request is already waiting
 			ShotPreview result = computePreview(fromX, fromY, toX, toY, height, hiveX, raisedSign);
 			SwingUtilities.invokeLater(() -> {
-				if (version != previewVersion.get()) return;
+				if (version < shownPreviewVersion) return;   // never go back to an older shot
+				shownPreviewVersion = version;
 				preview = result;
 				updateReadout();
 				repaintViews();

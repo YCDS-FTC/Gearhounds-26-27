@@ -34,23 +34,47 @@ public class ShotTableCalculator {
     }
 
 
+    static final double SLOWEST_LAUNCH_SPEED = 1.0;          // m/s
+    static final double LAUNCH_SPEED_PRECISION = 1e-8;       // m/s
+
+    /**
+     * Finds the launch speed that reaches targetHeight at the target distance, or -1 if it takes more than fastestSpeed.
+     * It keeps a too slow and a too fast guess. Instead of always trying the middle, it uses how far each one missed
+     * to guess where the answer is, which takes far fewer test flights.
+     */
     private static double calculateLaunchSpeedWithDrag(double distanceToTarget, double targetHeight,
-                                                       double launchHeight, double launchAngleDegrees) {
-        double slowestGuess = 1.0;
-        double fastestguess = 30.0;
-        double checkAmmount = 30;
+                                                       double launchHeight, double launchAngleDegrees, double fastestSpeed) {
+        double fastGuess = fastestSpeed;
+        double fastMiss = simulateFlight(fastGuess, launchAngleDegrees, distanceToTarget, launchHeight).heightAtTarget - targetHeight;
+        if (fastMiss < 0) return -1;
+        double slowGuess = SLOWEST_LAUNCH_SPEED;
+        double slowMiss = -targetHeight;
+        boolean slowReachesTarget = false;   // false while the slow guess lands on the floor first, so its miss tells us nothing
+        int lastSideMoved = 0;               // -1 = slow guess, 1 = fast guess
 
-        for(int guessNumber = 0; guessNumber < checkAmmount; guessNumber++){
-            double middleGuess = (slowestGuess + fastestguess) / 2;
-            double heightAtTarget = simulateFlight(middleGuess, launchAngleDegrees, distanceToTarget, launchHeight).heightAtTarget;
-
-            if(heightAtTarget < targetHeight){
-                slowestGuess = middleGuess;
+        for (int guessNumber = 0; guessNumber < 60 && fastGuess - slowGuess > LAUNCH_SPEED_PRECISION; guessNumber++) {
+            // Try the middle until both guesses reach the target, and again if the smart guesses take too long
+            boolean useMiddle = !slowReachesTarget || guessNumber > 30;
+            double guess = useMiddle ? (slowGuess + fastGuess) / 2
+                    : slowGuess + (fastGuess - slowGuess) * slowMiss / (slowMiss - fastMiss);
+            FlightResult flight = simulateFlight(guess, launchAngleDegrees, distanceToTarget, launchHeight);
+            double miss = flight.heightAtTarget - targetHeight;
+            if (Math.abs(miss) < 1e-10) return guess;
+            if (miss < 0) {
+                slowGuess = guess;
+                slowMiss = miss;
+                slowReachesTarget = flight.heightAtTarget > 0;
+                // The same side moved twice in a row: count the other side's miss as half, so the next guess moves that side
+                if (lastSideMoved == -1) fastMiss /= 2;
+                lastSideMoved = -1;
             } else {
-                fastestguess = middleGuess;
+                fastGuess = guess;
+                fastMiss = miss;
+                if (lastSideMoved == 1) slowMiss /= 2;
+                lastSideMoved = 1;
             }
         }
-        return (slowestGuess + fastestguess) / 2;
+        return (slowGuess + fastGuess) / 2;
     }
 
 
@@ -164,9 +188,11 @@ public class ShotTableCalculator {
 
         for(double launchAngleDegrees = RobotConstants.minimumHoodAngleDegrees; launchAngleDegrees <= RobotConstants.maximumHoodAngleDegrees; launchAngleDegrees +=0.25){//change that 0.25 to be 1 if it gets to laggy
             double launchHeight = RobotConstants.launchHeightMeters(launchAngleDegrees);
-            double launchSpeed = calculateLaunchSpeedWithDrag(distanceToTarget, targetHeight, launchHeight, launchAngleDegrees);
+            // Only a slower shot than the best one so far is useful, so skip this angle right away if it needs more speed
+            double fastestUsefulSpeed = bestShot == null ? maximumLaunchSpeed : bestShot.launchSpeed;
+            double launchSpeed = calculateLaunchSpeedWithDrag(distanceToTarget, targetHeight, launchHeight, launchAngleDegrees, fastestUsefulSpeed);
 
-            if(launchSpeed > maximumLaunchSpeed){
+            if(launchSpeed < 0){
                 continue;
             }
 
