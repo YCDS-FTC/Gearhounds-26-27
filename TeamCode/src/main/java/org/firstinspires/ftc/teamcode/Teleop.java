@@ -81,13 +81,7 @@ public class Teleop extends OpMode {
     @Override
     public void loop() {
 
-        // Gamepad 2 dpad picks which hive to shoot at: up = scoring side (top), down = audience side (bottom)
-        if (gamepad2.rightBumperWasPressed()) {
-            targetSide = ShotCalculator.Side.SCORING;
-        }
-        if (gamepad2.leftBumperWasPressed()) {
-            targetSide = ShotCalculator.Side.AUDIENCE;
-        }
+        ShotCalculator.Side targetSide = follower.pose().y() > 72 ? ShotCalculator.Side.SCORING : ShotCalculator.Side.AUDIENCE;
 
         ShotCalculator.ShotCommand bestShot = ShotCalculator.calculateShot(
                 follower.pose().x(), follower.pose().y(),
@@ -96,7 +90,6 @@ public class Teleop extends OpMode {
                 isRedAlliance ? ShotCalculator.Alliance.RED : ShotCalculator.Alliance.BLUE,
                 targetSide);
 
-        double shooterX = bestShot.shooterXInches;
 
 
         double turretAngle = bestShot.turretAngleDegrees;

@@ -14,6 +14,7 @@ import java.util.Locale;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.BooleanSupplier;
 
 /**
  * Window for placing aiming spots. Drag the robot on the field, drag the aim point in any view,
@@ -55,29 +56,44 @@ public class ZoneEditor extends JFrame {
 		int crossingIndex = -1;                      // first flight path point past the face
 		double[] crossingPoint;                      // {x, y, height} in inches
 		double openingAcross, openingUp;             // crossing spot on the face, from the opening's middle (inches)
-		double distanceInsideEdge;                   // ball center to the nearest edge of the opening, inside is positive
+		double distanceInsideEdge;                   // crossing spot to the nearest edge, measured on the face, inside is positive
+		double rimDistance;                          // closest the ball's center gets to the rim on its path
+		double slantAcross, slantUp;                 // how far the ball moves across and up the face per inch it goes in
+		ObstacleCheck.Result hit = new ObstacleCheck.Result();   // frame or HIVE in the way
+
+		// How far off the rpm, launch angle and turret can each be, {lowest, highest}, with the ball still going in.
+		// null until it is worked out, which happens once you stop dragging.
+		double[][] errorRoom;
 
 		static final double BALL_RADIUS_INCHES = GameConstants.BALL_DIAMETER_INCHES / 2;
-		static final int IN = 0, CLIPS_EDGE = 1, MISS = 2;
+		static final int IN = 0, CLIPS_EDGE = 1, MISS = 2, HITS_OBSTACLE = 3, MAY_HIT_OBSTACLE = 4;
 
 		int verdict() {
+			if (!hit.obstacle.isEmpty() && !hit.mayHit) return HITS_OBSTACLE;
 			if (!reachesOpening || distanceInsideEdge <= 0) return MISS;
-			return distanceInsideEdge >= BALL_RADIUS_INCHES ? IN : CLIPS_EDGE;
+			if (rimDistance < BALL_RADIUS_INCHES) return CLIPS_EDGE;
+			return hit.mayHit ? MAY_HIT_OBSTACLE : IN;
+		}
+
+		boolean canGoIn() {
+			return valid && (verdict() == IN || verdict() == MAY_HIT_OBSTACLE);
 		}
 
 		String verdictText() {
 			if (!valid) return "";
+			if (verdict() == HITS_OBSTACLE) return "HITS THE " + hit.obstacle;
 			if (!reachesOpening) return "MISS: the ball never comes in through the opening's face";
 			switch (verdict()) {
-				case IN: return String.format(Locale.US, "IN: %.1f in to spare", distanceInsideEdge - BALL_RADIUS_INCHES);
-				case CLIPS_EDGE: return String.format(Locale.US, "CLIPS THE EDGE: %.1f in of the ball hits the rim", BALL_RADIUS_INCHES - distanceInsideEdge);
+				case IN: return String.format(Locale.US, "IN: %.1f in to spare", rimDistance - BALL_RADIUS_INCHES);
+				case MAY_HIT_OBSTACLE: return "MAY HIT THE " + hit.obstacle;
+				case CLIPS_EDGE: return String.format(Locale.US, "CLIPS THE EDGE: %.1f in of the ball hits the rim", BALL_RADIUS_INCHES - rimDistance);
 				default: return String.format(Locale.US, "MISS: center passes %.1f in outside the opening", -distanceInsideEdge);
 			}
 		}
 	}
 
 	static Color verdictColor(int verdict) {
-		return verdict == ShotPreview.IN ? new Color(0, 150, 60) : verdict == ShotPreview.CLIPS_EDGE ? new Color(230, 140, 0) : new Color(210, 30, 30);
+		return verdict == ShotPreview.IN ? new Color(0, 150, 60) : verdict == ShotPreview.CLIPS_EDGE || verdict == ShotPreview.MAY_HIT_OBSTACLE ? new Color(230, 140, 0) : new Color(210, 30, 30);
 	}
 
 	// ---------- State ----------
@@ -96,6 +112,7 @@ public class ZoneEditor extends JFrame {
 		return thread;
 	});
 	private final AtomicInteger previewVersion = new AtomicInteger();
+	private int shownPreviewVersion = 0;   // request number of the preview on screen
 
 	// ---------- Widgets ----------
 	private final FieldView fieldView = new FieldView();
@@ -110,7 +127,7 @@ public class ZoneEditor extends JFrame {
 	private final JSpinner aimXSpinner = spinner(0, 144, 0.25);
 	private final JSpinner aimYSpinner = spinner(0, 144, 0.25);
 	private final JSpinner aimHeightSpinner = spinner(0.5, 2.5, 0.005);
-	private final JTextArea readout = new JTextArea(14, 26);
+	private final JTextArea readout = new JTextArea(18, 26);
 	private final JLabel statusLabel = new JLabel(" ");
 	private final JButton saveButton = new JButton("Save + build table");
 	private final JToggleButton followBlendedToggle = new JToggleButton("Follow blended aim");
@@ -424,7 +441,7 @@ public class ZoneEditor extends JFrame {
 			return;
 		}
 		saveButton.setEnabled(false);
-		status("Saving and building the table (about 30 seconds)...");
+		status("Saving and building the table (a few seconds)...");
 		new SwingWorker<String, Void>() {
 			@Override
 			protected String doInBackground() throws Exception {
@@ -545,7 +562,8 @@ public class ZoneEditor extends JFrame {
 		return Math.max(minimum, Math.min(maximum, value));
 	}
 
-	/** Runs the simulator for the current spot on a background thread. Only the newest request is shown. */
+	/** Runs the simulator for the current spot on a background thread. While you drag, each finished shot is shown even if
+	 * a newer one is waiting, so the ball path keeps moving. Waiting requests that are already out of date are skipped. */
 	private void requestPreview() {
 		final int version = previewVersion.incrementAndGet();
 		final double fromX = robotX, fromY = robotY, toX = aimX, toY = aimY, height = aimHeightMeters;
@@ -555,10 +573,20 @@ public class ZoneEditor extends JFrame {
 			if (version != previewVersion.get()) return;   // a newer request is already waiting
 			ShotPreview result = computePreview(fromX, fromY, toX, toY, height, hiveX, raisedSign);
 			SwingUtilities.invokeLater(() -> {
-				if (version != previewVersion.get()) return;
+				if (version < shownPreviewVersion) return;   // never go back to an older shot
+				shownPreviewVersion = version;
 				preview = result;
 				updateReadout();
 				repaintViews();
+			});
+
+			// This is slower, so it comes after the shot is on screen and gives up as soon as you move something
+			if (!result.canGoIn()) return;
+			double[][] errorRoom = findErrorRoom(result, fromX, fromY, toX, toY, hiveX, raisedSign, () -> version != previewVersion.get());
+			if (errorRoom == null) return;
+			SwingUtilities.invokeLater(() -> {
+				result.errorRoom = errorRoom;
+				if (preview == result) updateReadout();
 			});
 		});
 	}
@@ -571,8 +599,7 @@ public class ZoneEditor extends JFrame {
 		ShotPreview result = new ShotPreview();
 		double horizontalInches = Math.hypot(toX - fromX, toY - fromY);
 		result.distanceMeters = horizontalInches / INCHES_PER_METER;
-		double launchHeight = RobotConstants.SHOOTER_HEIGHT_OFFSET;
-		ShotTableCalculator.BestShot shot = ShotTableCalculator.findBestShot(result.distanceMeters, heightMeters, launchHeight);
+		ShotTableCalculator.BestShot shot = ShotTableCalculator.findBestShot(result.distanceMeters, heightMeters);
 		if (shot == null) {
 			result.problem = result.distanceMeters < 2.0
 					? "NO SHOT: too close (the ball can't come down steeply enough)"
@@ -587,18 +614,90 @@ public class ZoneEditor extends JFrame {
 		result.wheelRpm = ShotTableCalculator.calculateWheelRpm(shot.launchSpeed);
 		result.servoPosition = ShotTableCalculator.calculateServoPosition(shot.launchAngleDegrees);
 
+		double directionDegrees = Math.toDegrees(Math.atan2(toY - fromY, toX - fromX));
+		flyAndCheck(result, fromX, fromY, directionDegrees, shot.launchSpeed, shot.launchAngleDegrees, hiveX, raisedSign);
+		return result;
+	}
+
+	/** Flies the ball and fills in the flight path, where it crosses the opening, and anything it hits. */
+	private static void flyAndCheck(ShotPreview result, double fromX, double fromY, double directionDegrees,
+	                                double launchSpeed, double launchAngleDegrees, double hiveX, int raisedSign) {
 		List<double[]> path = new ArrayList<>();
-		// Same launch, just flown a little farther, so the drawing shows the ball going past the aim point
-		ShotTableCalculator.simulateFlight(shot.launchSpeed, shot.launchAngleDegrees,
-				result.distanceMeters + PATH_PAST_AIM_METERS, launchHeight, path);
-		double directionX = horizontalInches > 0 ? (toX - fromX) / horizontalInches : 0;
-		double directionY = horizontalInches > 0 ? (toY - fromY) / horizontalInches : 0;
+		// Flown a little farther than the aim point, so the drawing shows the ball going past it
+		ShotTableCalculator.simulateFlight(launchSpeed, launchAngleDegrees, result.distanceMeters + PATH_PAST_AIM_METERS,
+				RobotConstants.launchHeightMeters(launchAngleDegrees), path);
+		double directionX = Math.cos(Math.toRadians(directionDegrees));
+		double directionY = Math.sin(Math.toRadians(directionDegrees));
 		for (double[] point : path) {
 			double along = point[0] * INCHES_PER_METER;
 			result.flightPath.add(new double[]{fromX + directionX * along, fromY + directionY * along, point[1] * INCHES_PER_METER});
 		}
 		findOpeningCrossing(result, hiveX, raisedSign);
-		return result;
+		int lastPathIndex = result.reachesOpening && result.distanceInsideEdge > 0 ? result.crossingIndex - 1 : result.flightPath.size() - 1;
+		result.hit = ObstacleCheck.check(result.flightPath, lastPathIndex, hiveX, raisedSign);
+	}
+
+	// ---------- Room for error ----------
+
+	static final double RPM_ROOM_STEP = 20;
+	static final double ANGLE_ROOM_STEP_DEGREES = 0.25;
+	static final int MOST_ROOM_STEPS = 40;      // stop looking after this many steps (800 rpm or 10 degrees)
+
+	/** Works out how far off the rpm, launch angle and turret can each be, or returns null if stop says to give up. */
+	static double[][] findErrorRoom(ShotPreview planned, double fromX, double fromY, double toX, double toY,
+	                                double hiveX, int raisedSign, BooleanSupplier stop) {
+		double directionDegrees = Math.toDegrees(Math.atan2(toY - fromY, toX - fromX));
+		double speed = planned.launchSpeed, angle = planned.launchAngleDegrees;
+		double[] rpmRoom = errorRoom(RPM_ROOM_STEP, stop, rpmError -> goesIn(planned, fromX, fromY, directionDegrees,
+				speed * (1 + rpmError / planned.wheelRpm), angle, hiveX, raisedSign));
+		double[] launchAngleRoom = errorRoom(ANGLE_ROOM_STEP_DEGREES, stop, angleError -> goesIn(planned, fromX, fromY, directionDegrees,
+				speed, angle + angleError, hiveX, raisedSign));
+		double[] turretRoom = errorRoom(ANGLE_ROOM_STEP_DEGREES, stop, turretError -> goesIn(planned, fromX, fromY, directionDegrees + turretError,
+				speed, angle, hiveX, raisedSign));
+		return stop.getAsBoolean() ? null : new double[][]{rpmRoom, launchAngleRoom, turretRoom};
+	}
+
+	interface ErrorTest {
+		boolean goesIn(double error);
+	}
+
+	/** One line of the error room: "-60 to +80". */
+	private static String roomText(String name, double[] room, double step, String format, String unit) {
+		double mostRoom = step * MOST_ROOM_STEPS;
+		return String.format(Locale.US, "  %-8s " + format + "%s to " + format + "%s%s%n", name,
+				room[0], room[0] <= -mostRoom ? " or more" : "", room[1], room[1] >= mostRoom ? " or more" : "", unit);
+	}
+
+	/** True if this slightly wrong shot does as well as the planned one: goes in without touching the rim or an obstacle. */
+	private static boolean goesIn(ShotPreview planned, double fromX, double fromY, double directionDegrees,
+	                              double launchSpeed, double launchAngleDegrees, double hiveX, int raisedSign) {
+		ShotPreview offShot = new ShotPreview();
+		offShot.distanceMeters = planned.distanceMeters;
+		flyAndCheck(offShot, fromX, fromY, directionDegrees, launchSpeed, launchAngleDegrees, hiveX, raisedSign);
+		return offShot.verdict() == ShotPreview.IN || offShot.verdict() == planned.verdict();
+	}
+
+	/** The {lowest, highest} error that still goes in, with everything else perfect. */
+	private static double[] errorRoom(double step, BooleanSupplier stop, ErrorTest test) {
+		return new double[]{-roomOneWay(-step, stop, test), roomOneWay(step, stop, test)};
+	}
+
+	/** Steps away from the planned shot until it stops going in, then closes in on the exact spot. Always positive. */
+	private static double roomOneWay(double step, BooleanSupplier stop, ErrorTest test) {
+		double stillGoesIn = 0;
+		for (int stepNumber = 1; stepNumber <= MOST_ROOM_STEPS && !stop.getAsBoolean(); stepNumber++) {
+			double failed = stepNumber * step;
+			if (test.goesIn(failed)) {
+				stillGoesIn = failed;
+				continue;
+			}
+			for (int halving = 0; halving < 5; halving++) {
+				double middle = (stillGoesIn + failed) / 2;
+				if (test.goesIn(middle)) stillGoesIn = middle; else failed = middle;
+			}
+			break;
+		}
+		return Math.abs(stillGoesIn);
 	}
 
 	/** Finds where the ball passes through the plane of the raised opening, coming in from the front. */
@@ -620,9 +719,29 @@ public class ZoneEditor extends JFrame {
 				result.openingAcross = offset[0];
 				result.openingUp = dot(offset, faceUp);
 				result.distanceInsideEdge = FieldGeometry.distanceInsideOpening(result.openingAcross, result.openingUp);
+				double[] move = subtract(path.get(index), path.get(index - 1));
+				result.slantAcross = move[0] / (before - after);
+				result.slantUp = dot(move, faceUp) / (before - after);
+				result.rimDistance = closestToRim(path, index, FieldGeometry.openingCorners3D(hiveX, raisedSign));
 				return;
 			}
 		}
+	}
+
+	/** Closest the ball's center gets to the rim while it goes through, in inches. */
+	private static double closestToRim(List<double[]> path, int crossingIndex, double[][] corners) {
+		double nearest = Double.MAX_VALUE;
+		// 15 path points on each side of the crossing is about 20 in, farther than the ball can be and still touch the rim
+		for (int index = Math.max(1, crossingIndex - 15); index <= Math.min(path.size() - 1, crossingIndex + 15); index++) {
+			double[] from = path.get(index - 1), move = subtract(path.get(index), from);
+			for (int part = 0; part < 20; part++) {
+				double[] ball = plus(from, scale(move, part / 20.0));
+				for (int corner = 0; corner < corners.length; corner++) {
+					nearest = Math.min(nearest, ObstacleCheck.distanceToLine(ball, corners[corner], corners[(corner + 1) % corners.length]));
+				}
+			}
+		}
+		return nearest;
 	}
 
 	private void updateReadout() {
@@ -640,9 +759,17 @@ public class ZoneEditor extends JFrame {
 			text.append(String.format(Locale.US, "Servo      %.4f%n", shown.servoPosition));
 			text.append(String.format(Locale.US, "Launch     %.2f deg at %.2f m/s%n", shown.launchAngleDegrees, shown.launchSpeed));
 			text.append(String.format(Locale.US, "Entry      %.1f deg (min %.1f)%n", shown.entryAngleDegrees,
-					Math.toDegrees(Math.asin((GameConstants.BALL_DIAMETER_INCHES + 1.0) / GameConstants.OPENING_WIDTH_INCHES))));
+					ShotTableCalculator.MINIMUM_ENTRY_ANGLE_DEGREES));
 			text.append(String.format(Locale.US, "Flight     %.3f s%n", shown.flightTimeSeconds));
 			text.append(shown.verdictText()).append('\n');
+			if (shown.errorRoom != null) {
+				text.append("Still goes in if only one is off:\n");
+				text.append(roomText("Rpm", shown.errorRoom[0], RPM_ROOM_STEP, "%+.0f", ""));
+				text.append(roomText("Launch", shown.errorRoom[1], ANGLE_ROOM_STEP_DEGREES, "%+.1f", " deg"));
+				text.append(roomText("Turret", shown.errorRoom[2], ANGLE_ROOM_STEP_DEGREES, "%+.1f", " deg"));
+			} else if (shown.canGoIn()) {
+				text.append("Working out the room for error...\n\n\n\n");
+			}
 		} else {
 			text.append(shown.problem.isEmpty() ? "Simulating..." : shown.problem).append('\n');
 		}
@@ -656,6 +783,12 @@ public class ZoneEditor extends JFrame {
 	}
 
 	// ---------- Drawing helpers ----------
+
+	/** Launch height of the shot being shown, or with the hood up when there is no shot. */
+	private double shownLaunchHeightInches() {
+		return (preview.valid ? RobotConstants.launchHeightMeters(preview.launchAngleDegrees)
+				: RobotConstants.LAUNCH_HEIGHT_HOOD_UP) * INCHES_PER_METER;
+	}
 
 	// Height range shown in the front and side views. Smaller range = more zoomed in on the HIVE.
 	// The width shown adjusts to the window, centered on the HIVE.
@@ -828,7 +961,7 @@ public class ZoneEditor extends JFrame {
 		/** The robot from the front or side, with a dot where the ball leaves (launch height). */
 		void robotBox(Graphics2D g, double center) {
 			double half = FieldGeometry.ROBOT_SIZE / 2;
-			double launchHeight = RobotConstants.SHOOTER_HEIGHT_OFFSET * INCHES_PER_METER;
+			double launchHeight = shownLaunchHeightInches();
 			rectangle(g, center - half, 0, center + half, launchHeight + 2, new Color(60, 60, 60, 60), allianceColor().darker());
 			dot(g, center, launchHeight, 3, Color.BLACK, null);
 		}
@@ -1087,7 +1220,7 @@ public class ZoneEditor extends JFrame {
 			// The HIVE seen from the side: both colors line up, so draw the current alliance's HIVE
 			int raised = FieldGeometry.raisedSign(scoringSideRaised());
 			Color color = allianceColor();
-			double barSquare = FieldGeometry.OPENING_CENTER_OFFSET - FieldGeometry.CELL_HEIGHT / 2 - 1;
+			double barSquare = FieldGeometry.BAR_OFFSET;
 			g.setColor(FRAME);
 			g.setStroke(new BasicStroke(3));
 			double[] barStart = FieldGeometry.sidePoint(-FieldGeometry.CELL_OUTER_DISTANCE, barSquare, raised);
@@ -1415,7 +1548,12 @@ public class ZoneEditor extends JFrame {
 			if (shown.valid && shown.reachesOpening) {
 				double radius = ShotPreview.BALL_RADIUS_INCHES * pixelsPerInch;
 				double ballX = middleX + shown.openingAcross * pixelsPerInch, ballY = middleY - shown.openingUp * pixelsPerInch;
-				java.awt.geom.Ellipse2D.Double ball = new java.awt.geom.Ellipse2D.Double(ballX - radius, ballY - radius, 2 * radius, 2 * radius);
+				// A ball coming in at a slant needs a longer hole: stretch the circle along the slant
+				double stretch = Math.sqrt(1 + shown.slantAcross * shown.slantAcross + shown.slantUp * shown.slantUp);
+				java.awt.geom.AffineTransform slanted = java.awt.geom.AffineTransform.getTranslateInstance(ballX, ballY);
+				slanted.rotate(Math.atan2(-shown.slantUp, shown.slantAcross));
+				slanted.scale(stretch, 1);
+				Shape ball = slanted.createTransformedShape(new java.awt.geom.Ellipse2D.Double(-radius, -radius, 2 * radius, 2 * radius));
 				Shape oldClip = g.getClip();
 				g.clip(new java.awt.geom.Rectangle2D.Double(left, top + 18, insetWidth, insetHeight - 18));
 				g.setColor(translucent(verdictColor(shown.verdict()), 170));
@@ -1480,7 +1618,7 @@ public class ZoneEditor extends JFrame {
 			ShotPreview shown = preview;
 			Color openingOutline = shown.valid ? verdictColor(shown.verdict()) : Color.GRAY;
 			int raised = FieldGeometry.raisedSign(scoringSideRaised());
-			double barSquare = FieldGeometry.OPENING_CENTER_OFFSET - FieldGeometry.CELL_HEIGHT / 2 - 1;
+			double barSquare = FieldGeometry.BAR_OFFSET;
 			for (int hive = 0; hive < 2; hive++) {
 				double hiveX = hive == 0 ? FieldGeometry.RED_HIVE_X : FieldGeometry.BLUE_HIVE_X;
 				Color color = hive == 0 ? RED : BLUE;
@@ -1494,7 +1632,7 @@ public class ZoneEditor extends JFrame {
 
 			// Robot: a box on its center, up to just above the shooter
 			double half = FieldGeometry.ROBOT_SIZE / 2;
-			double top = RobotConstants.SHOOTER_HEIGHT_OFFSET * INCHES_PER_METER + 2;
+			double top = shownLaunchHeightInches() + 2;
 			double[][] base = {{robotX - half, robotY - half}, {robotX + half, robotY - half},
 					{robotX + half, robotY + half}, {robotX - half, robotY + half}};
 			Color robotFill = new Color(60, 60, 60, 70), robotEdge = allianceColor().darker();

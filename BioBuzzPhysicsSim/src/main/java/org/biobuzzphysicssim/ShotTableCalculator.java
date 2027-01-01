@@ -34,23 +34,47 @@ public class ShotTableCalculator {
     }
 
 
+    static final double SLOWEST_LAUNCH_SPEED = 1.0;          // m/s
+    static final double LAUNCH_SPEED_PRECISION = 1e-8;       // m/s
+
+    /**
+     * Finds the launch speed that reaches targetHeight at the target distance, or -1 if it takes more than fastestSpeed.
+     * It keeps a too slow and a too fast guess. Instead of always trying the middle, it uses how far each one missed
+     * to guess where the answer is, which takes far fewer test flights.
+     */
     private static double calculateLaunchSpeedWithDrag(double distanceToTarget, double targetHeight,
-                                                       double launchHeight, double launchAngleDegrees) {
-        double slowestGuess = 1.0;
-        double fastestguess = 30.0;
-        double checkAmmount = 30;
+                                                       double launchHeight, double launchAngleDegrees, double fastestSpeed) {
+        double fastGuess = fastestSpeed;
+        double fastMiss = simulateFlight(fastGuess, launchAngleDegrees, distanceToTarget, launchHeight).heightAtTarget - targetHeight;
+        if (fastMiss < 0) return -1;
+        double slowGuess = SLOWEST_LAUNCH_SPEED;
+        double slowMiss = -targetHeight;
+        boolean slowReachesTarget = false;   // false while the slow guess lands on the floor first, so its miss tells us nothing
+        int lastSideMoved = 0;               // -1 = slow guess, 1 = fast guess
 
-        for(int guessNumber = 0; guessNumber < checkAmmount; guessNumber++){
-            double middleGuess = (slowestGuess + fastestguess) / 2;
-            double heightAtTarget = simulateFlight(middleGuess, launchAngleDegrees, distanceToTarget, launchHeight).heightAtTarget;
-
-            if(heightAtTarget < targetHeight){
-                slowestGuess = middleGuess;
+        for (int guessNumber = 0; guessNumber < 60 && fastGuess - slowGuess > LAUNCH_SPEED_PRECISION; guessNumber++) {
+            // Try the middle until both guesses reach the target, and again if the smart guesses take too long
+            boolean useMiddle = !slowReachesTarget || guessNumber > 30;
+            double guess = useMiddle ? (slowGuess + fastGuess) / 2
+                    : slowGuess + (fastGuess - slowGuess) * slowMiss / (slowMiss - fastMiss);
+            FlightResult flight = simulateFlight(guess, launchAngleDegrees, distanceToTarget, launchHeight);
+            double miss = flight.heightAtTarget - targetHeight;
+            if (Math.abs(miss) < 1e-10) return guess;
+            if (miss < 0) {
+                slowGuess = guess;
+                slowMiss = miss;
+                slowReachesTarget = flight.heightAtTarget > 0;
+                // The same side moved twice in a row: count the other side's miss as half, so the next guess moves that side
+                if (lastSideMoved == -1) fastMiss /= 2;
+                lastSideMoved = -1;
             } else {
-                fastestguess = middleGuess;
+                fastGuess = guess;
+                fastMiss = miss;
+                if (lastSideMoved == 1) slowMiss /= 2;
+                lastSideMoved = 1;
             }
         }
-        return (slowestGuess + fastestguess) / 2;
+        return (slowGuess + fastGuess) / 2;
     }
 
 
@@ -67,39 +91,74 @@ public class ShotTableCalculator {
 
     /**
      * Same flight, and if flightPath is not null it gets a {horizontal distance, height} point (meters)
-     * about every 5 ms of flight, for drawing the ball's path in ZoneEditor.
+     * every 5 ms of flight, for drawing the ball's path in ZoneEditor.
      */
     static FlightResult simulateFlight(double launchSpeed, double launchAngleDegrees,
                                        double distanceToTarget, double launchHeight, List<double[]> flightPath){
         double ballRadius = GameConstants.BALL_DIAMETER / 2;
-        double ballCrossSectionArea = Math.PI * Math.pow(ballRadius, 2);
-        double flightTimeSeconds = 0;
-
+        double ballCrossSectionArea = Math.PI * ballRadius * ballRadius;
         double dragFactor = 0.5 * WorldConstants.AIR_DENSITY * GameConstants.DRAG_COEFFICIENT * ballCrossSectionArea / GameConstants.BALL_MASS;
 
-        double ballX = 0;
-        double ballY = launchHeight;
-        double ballXVelocity = launchSpeed * Math.cos(Math.toRadians(launchAngleDegrees));
-        double ballYVelocity = launchSpeed * Math.sin(Math.toRadians(launchAngleDegrees));
+        // {distance, height, distance velocity, height velocity}
+        double[] ball = {0, launchHeight,
+                launchSpeed * Math.cos(Math.toRadians(launchAngleDegrees)),
+                launchSpeed * Math.sin(Math.toRadians(launchAngleDegrees))};
+        double flightTimeSeconds = 0;
 
-        int stepNumber = 0;
-        if (flightPath != null) flightPath.add(new double[]{ballX, ballY});
-        while (ballX < distanceToTarget && ballY > 0){
-            if (flightPath != null && ++stepNumber % 50 == 0) flightPath.add(new double[]{ballX, ballY});
-            double ballSpeed = Math.sqrt(Math.pow(ballXVelocity,2) + Math.pow(ballYVelocity,2));
-            ballX = ballX + ballXVelocity * WorldConstants.timeStep;
-            ballY = ballY + ballYVelocity * WorldConstants.timeStep;
-            ballXVelocity = ballXVelocity - dragFactor * ballSpeed * ballXVelocity * WorldConstants.timeStep;
-            ballYVelocity = ballYVelocity - (WorldConstants.GRAVITY + dragFactor * ballSpeed * ballYVelocity) * WorldConstants.timeStep;
-            flightTimeSeconds = flightTimeSeconds + WorldConstants.timeStep;
+        if (flightPath != null) flightPath.add(new double[]{ball[0], ball[1]});
+        while (ball[0] < distanceToTarget && ball[1] > 0){
+            double stepSeconds = WorldConstants.timeStep;
+            double[] next = flightStep(ball, stepSeconds, dragFactor);
+            if (next[0] > distanceToTarget) {
+                // Shorten the last step so it ends right at the target distance
+                stepSeconds *= (distanceToTarget - ball[0]) / (next[0] - ball[0]);
+                next = flightStep(ball, stepSeconds, dragFactor);
+                double correctionSeconds = (distanceToTarget - next[0]) / next[2];
+                stepSeconds += correctionSeconds;
+                next = flightStep(ball, stepSeconds, dragFactor);
+                next[0] = distanceToTarget;
+            }
+            ball = next;
+            flightTimeSeconds += stepSeconds;
+            if (flightPath != null) flightPath.add(new double[]{ball[0], ball[1]});
         }
-        if (flightPath != null) flightPath.add(new double[]{ballX, ballY});
-        double entryAngleDegrees = Math.toDegrees(Math.atan2(-ballYVelocity,ballXVelocity));
         FlightResult flightResult = new FlightResult();
-        flightResult.heightAtTarget = ballY;
-        flightResult.entryAngleDegrees = entryAngleDegrees;
+        flightResult.heightAtTarget = ball[1];
+        flightResult.entryAngleDegrees = Math.toDegrees(Math.atan2(-ball[3], ball[2]));
         flightResult.flightTimeSeconds = flightTimeSeconds;
         return flightResult;
+    }
+
+    /**
+     * Moves the ball forward by one time step with the RK4 method: it works out the gravity and drag at the start,
+     * twice in the middle and at the end of the step, and blends them. Much more accurate per step than using only the start.
+     */
+    private static double[] flightStep(double[] ball, double stepSeconds, double dragFactor){
+        double[] start = rateOfChange(ball, dragFactor);
+        double[] firstMiddle = rateOfChange(moveBall(ball, start, stepSeconds / 2), dragFactor);
+        double[] secondMiddle = rateOfChange(moveBall(ball, firstMiddle, stepSeconds / 2), dragFactor);
+        double[] end = rateOfChange(moveBall(ball, secondMiddle, stepSeconds), dragFactor);
+        double[] blended = new double[4];
+        for (int index = 0; index < 4; index++) {
+            blended[index] = (start[index] + 2 * firstMiddle[index] + 2 * secondMiddle[index] + end[index]) / 6;
+        }
+        return moveBall(ball, blended, stepSeconds);
+    }
+
+    /** How fast each ball value changes: position changes by velocity, velocity changes by drag and gravity. */
+    private static double[] rateOfChange(double[] ball, double dragFactor){
+        double ballSpeed = Math.sqrt(ball[2] * ball[2] + ball[3] * ball[3]);
+        return new double[]{ball[2], ball[3],
+                -dragFactor * ballSpeed * ball[2],
+                -WorldConstants.GRAVITY - dragFactor * ballSpeed * ball[3]};
+    }
+
+    private static double[] moveBall(double[] ball, double[] rates, double seconds){
+        double[] moved = new double[4];
+        for (int index = 0; index < 4; index++) {
+            moved[index] = ball[index] + rates[index] * seconds;
+        }
+        return moved;
     }
 
 
@@ -111,37 +170,62 @@ public class ShotTableCalculator {
         double distanceToTarget;
     }
 
-    static BestShot findBestShot(double distanceToTarget, double targetHeight, double launchHeight){
-        double marginInches = 1.0;
-        double minimumEntryAngleDegrees = Math.toDegrees(Math.asin((GameConstants.BALL_DIAMETER_INCHES + marginInches) / GameConstants.OPENING_WIDTH_INCHES));
+    // Extra room between the ball and the rim, split between both sides of the ball
+    static final double marginInches = 1.0;
 
-        double maximumLaunchSpeed = 0.85 * RobotConstants.speedEfficiency * Math.PI * RobotConstants.wheelDiameterMeters * RobotConstants.MAXIMUM_FLYWHEEL_RPM / 60;
+    // The table works for shots from up to this far to the side of the opening (0 = straight at it).
+    // The flattest entry angle that fits through the real tilted opening from there is the limit for every shot.
+    static final double MAXIMUM_APPROACH_ANGLE_DEGREES = 75;
+    static final double MINIMUM_ENTRY_ANGLE_DEGREES = FieldGeometry.flattestEntryAngleDegrees(
+            MAXIMUM_APPROACH_ANGLE_DEGREES, (GameConstants.BALL_DIAMETER_INCHES + marginInches) / 2);
 
+    // The hood angle is first searched in these steps, then the step is halved until it is smaller than the finest step.
+    // The finest step moves the hood servo by less than 0.0001, the last digit in the robot's table.
+    static final double HOOD_SEARCH_STEP_DEGREES = 0.25;
+    static final double FINEST_HOOD_STEP_DEGREES = 0.004;
 
+    /** Finds the slowest shot that reaches the target and comes in steeply enough, or null if there is none. */
+    static BestShot findBestShot(double distanceToTarget, double targetHeight){
         BestShot bestShot = null;
+        for (double launchAngleDegrees = RobotConstants.minimumHoodAngleDegrees; launchAngleDegrees <= RobotConstants.maximumHoodAngleDegrees; launchAngleDegrees += HOOD_SEARCH_STEP_DEGREES) {
+            bestShot = betterShot(bestShot, launchAngleDegrees, distanceToTarget, targetHeight);
+        }
+        if (bestShot == null) return null;
 
-        for(double launchAngleDegrees = RobotConstants.minimumHoodAngleDegrees; launchAngleDegrees <= RobotConstants.maximumHoodAngleDegrees; launchAngleDegrees +=0.25){//change that 0.25 to be 1 if it gets to laggy
-            double launchSpeed = calculateLaunchSpeedWithDrag(distanceToTarget, targetHeight, launchHeight, launchAngleDegrees);
-
-            if(launchSpeed > maximumLaunchSpeed){
-                continue;
-            }
-
-            ShotTableCalculator.FlightResult flightResult = simulateFlight(launchSpeed, launchAngleDegrees, distanceToTarget, launchHeight);
-
-            if(flightResult.entryAngleDegrees < minimumEntryAngleDegrees){
-                continue;
-            }
-
-            if(bestShot == null || launchSpeed < bestShot.launchSpeed){
-                bestShot = new BestShot();
-                bestShot.launchAngleDegrees = launchAngleDegrees;
-                bestShot.launchSpeed = launchSpeed;
-                bestShot.entryAngleDegrees = flightResult.entryAngleDegrees;
-                bestShot.flightTimeSeconds = flightResult.flightTimeSeconds;
-            }
+        // The best angle is less than one step away, so look a little to each side with smaller and smaller steps
+        for (double stepDegrees = HOOD_SEARCH_STEP_DEGREES / 2; stepDegrees > FINEST_HOOD_STEP_DEGREES / 2; stepDegrees /= 2) {
+            double middleAngleDegrees = bestShot.launchAngleDegrees;
+            bestShot = betterShot(bestShot, middleAngleDegrees - stepDegrees, distanceToTarget, targetHeight);
+            bestShot = betterShot(bestShot, middleAngleDegrees + stepDegrees, distanceToTarget, targetHeight);
         }
         return bestShot;
+    }
+
+    /** Tries one hood angle. Returns its shot if it works and is slower than the best shot so far, otherwise the best shot so far. */
+    private static BestShot betterShot(BestShot bestShot, double launchAngleDegrees, double distanceToTarget, double targetHeight){
+        if (launchAngleDegrees < RobotConstants.minimumHoodAngleDegrees || launchAngleDegrees > RobotConstants.maximumHoodAngleDegrees) {
+            return bestShot;
+        }
+        double maximumLaunchSpeed = 0.85 * RobotConstants.speedEfficiency * Math.PI * RobotConstants.wheelDiameterMeters * RobotConstants.MAXIMUM_FLYWHEEL_RPM / 60;
+        double launchHeight = RobotConstants.launchHeightMeters(launchAngleDegrees);
+        // Only a slower shot than the best one so far is useful, so skip this angle right away if it needs more speed
+        double fastestUsefulSpeed = bestShot == null ? maximumLaunchSpeed : bestShot.launchSpeed;
+        double launchSpeed = calculateLaunchSpeedWithDrag(distanceToTarget, targetHeight, launchHeight, launchAngleDegrees, fastestUsefulSpeed);
+        if (launchSpeed < 0 || (bestShot != null && launchSpeed >= bestShot.launchSpeed)) {
+            return bestShot;
+        }
+
+        FlightResult flightResult = simulateFlight(launchSpeed, launchAngleDegrees, distanceToTarget, launchHeight);
+        if (flightResult.entryAngleDegrees < MINIMUM_ENTRY_ANGLE_DEGREES) {
+            return bestShot;
+        }
+
+        BestShot newShot = new BestShot();
+        newShot.launchAngleDegrees = launchAngleDegrees;
+        newShot.launchSpeed = launchSpeed;
+        newShot.entryAngleDegrees = flightResult.entryAngleDegrees;
+        newShot.flightTimeSeconds = flightResult.flightTimeSeconds;
+        return newShot;
     }
 
     /** Best shots for every target height (rows) and distance (columns). Every cell is filled. */
@@ -170,7 +254,7 @@ public class ShotTableCalculator {
         BestShot[][] rawShots = new BestShot[heightCount][distanceCount];
         IntStream.range(0, heightCount).parallel().forEach(heightNumber -> {
             for (int distanceNumber = 0; distanceNumber < distanceCount; distanceNumber++) {
-                BestShot bestShot = findBestShot(allDistances[distanceNumber], heights[heightNumber], RobotConstants.SHOOTER_HEIGHT_OFFSET);
+                BestShot bestShot = findBestShot(allDistances[distanceNumber], heights[heightNumber]);
                 if (bestShot != null) {
                     bestShot.distanceToTarget = allDistances[distanceNumber];
                 }
