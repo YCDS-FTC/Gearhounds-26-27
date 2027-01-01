@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.Tuners;
 
+import static org.firstinspires.ftc.teamcode.utilities.RobotConstants.GATE_CLOSED_POSITION;
 import static org.firstinspires.ftc.teamcode.utilities.RobotConstants.shift;
 
 import com.acmerobotics.dashboard.FtcDashboard;
@@ -69,6 +70,13 @@ public class SuperShotTuner extends OpMode {
     }
 
     @Override
+    public void start() {
+        Scheduler.reset();
+        Scheduler.schedule(gate.setGate(GATE_CLOSED_POSITION));
+        Scheduler.schedule(transfer.periodic());
+
+    }
+    @Override
     public void loop() {
         follower.update();
 
@@ -84,7 +92,7 @@ public class SuperShotTuner extends OpMode {
             Scheduler.schedule(gate.setGate(RobotConstants.GATE_OPEN_POSITION));
         }
         if(gamepad1.leftBumperWasPressed()){
-            Scheduler.schedule(gate.setGate(RobotConstants.GATE_CLOSED_POSITION));
+            Scheduler.schedule(gate.setGate(GATE_CLOSED_POSITION));
         }
 
         ShotCalculator.AimPoint zoneAimPoint = ShotCalculator.getAimPoint(follower.pose().x(), follower.pose().y(), tunerAlliance, tunerSide);
@@ -129,7 +137,7 @@ public class SuperShotTuner extends OpMode {
             Scheduler.schedule(gate.setGate(RobotConstants.GATE_OPEN_POSITION));
         }
         if(gamepad1.leftBumperWasPressed()){
-            Scheduler.schedule(gate.setGate(RobotConstants.GATE_CLOSED_POSITION));
+            Scheduler.schedule(gate.setGate(GATE_CLOSED_POSITION));
         }
 
         if (gamepad1.options) {
@@ -206,7 +214,6 @@ public class SuperShotTuner extends OpMode {
         telemetry.addData("Measured RPM", shooter.getRpm());
         telemetry.addData("Measured turret angle (deg)", turret.getTurretAngle());
         telemetry.addData("Turret safeTarget (deg)", turret.safeTarget);
-        telemetry.addData("Turret min/max (deg)", "%.1f / %.1f", RobotConstants.MIN_TURRET_DEG, RobotConstants.MAX_TURRET_DEG);
         telemetry.addData("Battery voltage", voltageSensor.getVoltage());
         telemetry.update();
     }
