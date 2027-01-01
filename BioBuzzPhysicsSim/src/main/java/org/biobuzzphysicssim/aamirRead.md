@@ -18,16 +18,20 @@ These come from the game manual and field drawings, not from the robot.
 | Value                  | Where in code       | How to find it                                                                                                                                                     | Now                 |
 |------------------------|---------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------|---------------------|
 | `TARGET_HEIGHT`        | `GameConstants`     | Height above the floor of the point the ball should pass through, aimed at the middle of the opening. Read it from the field drawings in the manual. This is the default aim height for every zone in `AimingZones.java`; a single zone can be given its own height there. | 1.513 m             |
-| `OPENING_WIDTH_INCHES` | `GameConstants`     | Width of the hole the ball passes through, measured in the direction it crosses. Manual Figure 9-11 shows 20, 14 and 7.61 in, so confirm which one is the opening. | 20 in (placeholder) |
-| `marginInches`         | `findBestShot`      | Clearance for rim thickness and aiming error. Start at 1 in and raise it if shots clip the rim.                                                                    | 1 in                |
+| `CELL_WIDTH`, `CELL_HEIGHT`, `CELL_SIDE_HEIGHT`, `TILT_DEGREES` | `FieldGeometry` | Shape and tilt of the opening, from manual Figures 9-10 and 9-11. | 20 in, 14 in, 7.61 in, 30 degrees |
+| `marginInches`         | `ShotTableCalculator` | Clearance for rim thickness and aiming error. Start at 1 in and raise it if shots clip the rim.                                                                    | 1 in                |
 
-The flattest entry angle that still fits the ball is set by the opening width:
+The flattest entry angle comes from the real opening: a pentagon tilted 30 degrees, facing up and toward the shooter. `FieldGeometry.flattestEntryAngleDegrees` finds the flattest angle where the ball plus the margin still fits. It depends on how far to the side of the opening you shoot from:
 
-```latex
-minimumEntryAngle = arcsin((ballDiameter + margin) / openingWidth)
-```
+| Approach (0 = straight at the opening) | Flattest entry angle that fits |
+|----------------------------------------|--------------------------------|
+| 0 degrees                              | -44 (still rising)             |
+| 45 degrees                             | -27 (still rising)             |
+| 60 degrees                             | -15 (still rising)             |
+| 75 degrees                             | 0 (level)                      |
+| 90 degrees                             | 37                             |
 
-With a 20 in opening and 1 in of margin this gives about 11 degrees (10.95); with 14 in it gives about 16 degrees. The formula measures the angle from the opening's plane. If the opening face is tilted (Figure 9-11 shows 30 degrees), check which way: tilted toward your shooter gives extra room, tilted away raises the minimum by that tilt. Right now every shot in the table enters at 23 degrees or more, so the opening width does not limit anything yet.
+The table only knows distance and height, not direction, so it uses one limit for every shot: the one for `MAXIMUM_APPROACH_ANGLE_DEGREES` (75 degrees), which is 0. A spot farther to the side than that can still get a shot that misses, so check those spots in the Zone Editor, which checks the exact direction.
 
 ## Ball values
 
@@ -35,7 +39,7 @@ The manual gives the diameter and weight, but weigh and measure a few real polle
 
 | Value                  | Where in code    | How to find it                                                                                                                                                                         | Now                |
 |------------------------|------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|--------------------|
-| `BALL_DIAMETER`        | `GameConstants`  | Measure 5 or more pollen with calipers and average. The manual says 2.8 in. Also update `BALL_DIAMETER_INCHES`, which the entry angle formula uses.                                     | 0.07112 m (2.8 in) |
+| `BALL_DIAMETER`        | `GameConstants`  | Measure 5 or more pollen with calipers and average. The manual says 2.8 in. Also update `BALL_DIAMETER_INCHES`, which the rim and obstacle checks use.                                     | 0.07112 m (2.8 in) |
 | `BALL_MASS`            | `GameConstants`  | Weigh 5 or more pollen on a kitchen scale in grams and average. The manual says 0.055 lb.                                                                                              | 0.02494758 kg      |
 | `DRAG_COEFFICIENT`     | `GameConstants`  | A smooth sphere is typically 0.4 to 0.5 at these speeds, but the pollen's surface is unknown, so treat it as a guess. Refine it with the distance check in the Flywheel section.       | 0.45 (placeholder) |
 | `AIR_DENSITY`          | `WorldConstants` | Sea level at about 20 C is 1.2 kg per cubic meter. It shifts slightly with altitude and temperature, so leave it.                                                                      | 1.2                |
@@ -47,7 +51,7 @@ These are measured on your robot or in its CAD model. All are in the PC side `Ro
 
 | Value                           | Where in code              | How to find it                                                                                                                                                                                                    | Now                 |
 |---------------------------------|----------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|---------------------|
-| `SHOOTER_HEIGHT_OFFSET`         | `RobotConstants`           | Launch height: how far above the floor the ball leaves the shooter. Take it from CAD (0.28752 m with the hood down, 0.312075 m with it up) or measure it with a tape on the robot. The code uses the average.     | 0.2998 m            |
+| `LAUNCH_HEIGHT_HOOD_UP`, `LAUNCH_HEIGHT_HOOD_DOWN` | `RobotConstants` | Launch height: how far above the floor the ball leaves the shooter, with the hood fully up and fully down. Take both from CAD or measure them with a tape on the robot. The simulator blends between them by hood angle. | 0.312075 m up, 0.28752 m down |
 | `wheelDiameterMeters`           | `RobotConstants`           | Measure the flywheel with calipers.                                                                                                                                                                               | 0.072 m (72 mm)     |
 | `minimumHoodAngleDegrees`       | `RobotConstants`           | Launch angle with the hood fully up (flattest). In CAD, measure the angle between a horizontal line through the wheel center and the line from the wheel center to the top of the hood, then subtract it from 90. | 43.15684 degrees    |
 | `maximumHoodAngleDegrees`       | `RobotConstants`           | Same measurement with the hood fully down (steepest).                                                                                                                                                             | 70.15684 degrees    |
@@ -98,7 +102,7 @@ What this means:
 
 ### Before you start
 
-1. **Check the other inputs first.** The hood mapping, `SHOOTER_HEIGHT_OFFSET` and `wheelDiameterMeters` should already be correct. Otherwise the efficiency soaks up their errors.
+1. **Check the other inputs first.** The hood mapping, the two launch heights and `wheelDiameterMeters` should already be correct. Otherwise the efficiency soaks up their errors.
 2. **Tune the shooter PIDF first.** "Measured RPM" should settle within about 1 percent of "Wheel RPM" in `SuperShotTuner`, and it should recover between shots. If it doesn't, you end up calibrating the PIDF error instead of the ball.
 3. **Use a fresh, fully charged battery** and the same set of pollen for the whole session.
 4. **Measure the distance** with a tape, from the turret pivot to the point under the target, flat along the floor. Make sure the robot's localization agrees, because the tuner uses the localization, not your tape.
@@ -145,7 +149,7 @@ As a cross-check, film one shot in slow motion at a known frame rate and measure
 | Long at every distance, by about the same amount | `speedEfficiency` is too low | Step 1. A scale below 1.00 raises the efficiency. |
 | 2.0 m scores, 3.0 m goes slightly short, 1.0 m is fine | Drag may be a little higher than 0.45 | Step 2. Only change drag if the difference is 0.01 or more. |
 | 2.0 m scores, 3.0 m goes slightly long, 1.0 m is fine | Drag may be a little lower than 0.45 | Step 2. Only change drag if the difference is 0.01 or more. |
-| 2.0 m and 3.0 m score, only 1.0 m misses | Probably launch height, which matters most up close | Measure `SHOOTER_HEIGHT_OFFSET` again. 2 cm of height error is worth about 0.7 percent of rpm at 1.0 m. |
+| 2.0 m and 3.0 m score, only 1.0 m misses | Probably launch height, which matters most up close | Measure `LAUNCH_HEIGHT_HOOD_UP` and `LAUNCH_HEIGHT_HOOD_DOWN` again. 2 cm of height error is worth about 0.7 percent of rpm at 1.0 m. |
 | Far shots short by a lot more than 2 percent | Not drag. The shooter is probably not reaching the higher rpm, or the distance is wrong. | Compare Measured RPM with Wheel RPM at 3.0 m, and check the robot's distance against a tape. |
 | At one setting, balls land both short and long | The shots are not repeatable. This is not a calibration problem. | Fix it before calibrating: wait for the rpm to recover, check the battery, check that the hood servo has stopped moving, check that the feed pushes each ball the same way, and check for damaged pollen. Do not average scattered results. |
 | The first ball scores, but the next balls in a quick burst go short | The wheel slows down when a ball goes through and has not recovered | Not efficiency. Retune the shooter PIDF (start with F) or wait longer between shots. Calibrate with single shots. |
@@ -154,7 +158,7 @@ As a cross-check, film one shot in slow motion at a known frame rate and measure
 | Misses to the left or right | Turret aim, not speed | Check `TURRET_OFFSET_DEG`, the shooter offsets and the localization. Efficiency and drag only change short and long. |
 | Stationary shots score, moving shots miss | The moving shot math or velocity input | Check that the velocity is from `follower.velocity()` in inches per second, and look at the flight time. Do not change efficiency or drag for this. |
 | The table stops before 3.0 m after you lowered the efficiency | The top speed the code allows is `0.85 x speedEfficiency x` the wheel speed at `MAXIMUM_FLYWHEEL_RPM`. With 6000 rpm this only happens if the efficiency drops below about 0.37. | Check the last row of the new `ShotTableData.java`. If it is short, find the real maximum rpm, or ask why the efficiency is so low (wheel slip, worn wheel, too little compression). |
-| The speed seems right, but the ball hits the rim and bounces out | The entry angle or the aim point, not the speed | Check `OPENING_WIDTH_INCHES`, `marginInches`, the opening tilt and `TARGET_HEIGHT`. |
+| The speed seems right, but the ball hits the rim and bounces out | The entry angle or the aim point, not the speed | Look at the spot in the Zone Editor, then check `marginInches` and `TARGET_HEIGHT`. |
 
 ## Table settings
 
@@ -195,13 +199,14 @@ The easiest way to change spots is `ZoneEditor` (run its `main` from Android Stu
 - **Front view (top left):** seen from the audience. Drag to set the aim x and height.
 - **Side view (top right):** seen from the blue wall. Drag to set the aim y and height. The thick line is the raised CELL's opening.
 - **Green line:** the ball's path from the simulator for the current robot spot and aim point. The readout on the right shows the rpm, servo position, launch and entry angles and flight time, or why there is no valid shot.
+- **Result:** **IN** gives the room left between the ball and the rim, measured from the ball's path. **CLIPS THE EDGE** means the ball touches the rim. **MISS** means its center goes outside the opening. **HITS THE ...** means the frame or a HIVE is in the way. **MAY HIT THE ...** means it depends on which way the other HIVE is tipped. The frame and the HIVE bars are checked as thin lines, because the manual does not give their thickness, so leave extra room on very close passes (`ObstacleCheck`).
 
 To build the spots:
 
 1. Pick **Red audience** in the Zone set box.
 2. Drag the robot to a spot you will shoot from, place the aim point, and click **Add spot**. Repeat until the area is covered. To change a saved spot, select it, adjust it, and click **Update selected**.
 3. Click **Mirror red audience to the other 3 sets** to build red scoring, blue audience and blue scoring from the field's symmetry. You can still adjust any set by hand afterward.
-4. Click **Save + build table**. It writes `AimingZones.java` (the old one is kept as `AimingZones.java.bak`) and rebuilds `ShotTableData.java` in TeamCode in about 30 seconds.
+4. Click **Save + build table**. It writes `AimingZones.java` (the old one is kept as `AimingZones.java.bak`) and rebuilds `ShotTableData.java` in TeamCode in about 15 seconds.
 5. Deploy.
 
 The HIVE drawing uses the manual's dimensions (Figures 9-8 to 9-11): pivot 43.95 in above the tiles, 30 degree tilt, CELL opening 20 x 14 in, raised opening from 53.5 to 65.6 in above the tiles. They are in `FieldGeometry.java`. The preview launches from the robot center, so it leaves out the small shooter offset.
@@ -217,8 +222,8 @@ Heights outside the table range use the top or bottom row, so an aim height type
 ## Suggested order on the real robot
 
 1. **Weigh and measure the pollen.** Update `BALL_MASS`, `BALL_DIAMETER` and `BALL_DIAMETER_INCHES`.
-2. **Confirm the opening.** Check Figure 9-11 for the real opening width and tilt direction, and update `OPENING_WIDTH_INCHES` and `marginInches`.
-3. **Measure the shooter.** Check `SHOOTER_HEIGHT_OFFSET`, `wheelDiameterMeters` and the turret offsets on the finished robot.
+2. **Confirm the opening.** Check Figure 9-11 for the real opening size and tilt, and update `FieldGeometry` and `marginInches`.
+3. **Measure the shooter.** Check the launch height with the hood up and down, `wheelDiameterMeters` and the turret offsets on the finished robot.
 4. **Map the hood.** Find the servo values at both hood stops, then check that 0.68 gives about 56.2 degrees.
 5. **Find the real maximum rpm.** Run the flywheel at full power and update `MAXIMUM_FLYWHEEL_RPM`.
 6. **Rebuild the table** with the new values. The exporter writes `ShotTableData.java` into TeamCode.

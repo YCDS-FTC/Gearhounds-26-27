@@ -34,6 +34,8 @@ final class FieldGeometry {
 	// Not printed in the manual: worked out so the raised opening spans 53.5 to 65.6 in above the tiles (Figure 9-10).
 	static final double OPENING_CENTER_OFFSET = 5.62;
 
+	static final double BAR_OFFSET = OPENING_CENTER_OFFSET - CELL_HEIGHT / 2 - 1;   // the bar runs just under the CELLS
+
 	static final double CELL_OUTER_DISTANCE = HIVE_LENGTH / 2;  // pivot to the opening face, along the bar
 	static final double CELL_INNER_DISTANCE = CELL_GAP / 2;     // pivot to the inner face of the CELL
 
@@ -148,6 +150,48 @@ final class FieldGeometry {
 			nearest = Math.min(nearest, inside);
 		}
 		return nearest;
+	}
+
+	/** The corners of the raised CELL opening in the field, {x, y, height}, in order around the edge. */
+	static double[][] openingCorners3D(double hiveX, int raisedSign) {
+		double[] center = openingCenter3D(hiveX, raisedSign), faceUp = openingUp(raisedSign);
+		double[][] pentagon = openingPentagon();
+		double[][] corners = new double[pentagon.length][];
+		for (int index = 0; index < pentagon.length; index++) {
+			double across = pentagon[index][0], up = pentagon[index][1];
+			corners[index] = new double[]{center[0] + across, center[1] + up * faceUp[1], center[2] + up * faceUp[2]};
+		}
+		return corners;
+	}
+
+	/**
+	 * Distance from the middle of a ball to the closest part of the rim (inches), when it flies through the middle of
+	 * the tilted opening. approachAngleDegrees is how far to the side it comes from, 0 = straight at the face.
+	 * Returns 0 if the ball is not coming in from the front of the face.
+	 */
+	static double openingClearance(double entryAngleDegrees, double approachAngleDegrees) {
+		double entry = Math.toRadians(entryAngleDegrees), approach = Math.toRadians(approachAngleDegrees);
+		int raisedSign = raisedSign(false);
+		double[] direction = {Math.cos(entry) * Math.sin(approach), Math.cos(entry) * Math.cos(approach), -Math.sin(entry)};
+		if (ZoneEditor.dot(direction, openingOutward(raisedSign)) >= 0) return 0;
+		double[] center = openingCenter3D(RED_HIVE_X, raisedSign);
+		double[][] corners = openingCorners3D(RED_HIVE_X, raisedSign);
+		double nearest = Double.MAX_VALUE;
+		for (int index = 0; index < corners.length; index++) {
+			double[] edge = ZoneEditor.subtract(corners[(index + 1) % corners.length], corners[index]);
+			double[] squareToBoth = ZoneEditor.cross(direction, edge);
+			double distance = Math.abs(ZoneEditor.dot(ZoneEditor.subtract(corners[index], center), squareToBoth)) / ZoneEditor.length(squareToBoth);
+			nearest = Math.min(nearest, distance);
+		}
+		return nearest;
+	}
+
+	/** The flattest entry angle (degrees, whole numbers) that leaves this much clearance at this approach angle. */
+	static double flattestEntryAngleDegrees(double approachAngleDegrees, double neededClearanceInches) {
+		for (int entryAngle = -60; entryAngle < 90; entryAngle++) {
+			if (openingClearance(entryAngle, approachAngleDegrees) >= neededClearanceInches) return entryAngle;
+		}
+		throw new IllegalStateException("The ball does not fit through the opening from " + approachAngleDegrees + " degrees to the side.");
 	}
 
 	/** The y range a CELL covers seen from above, {yMin, yMax}. */
