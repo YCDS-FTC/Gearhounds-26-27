@@ -16,7 +16,18 @@ import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 
+import org.firstinspires.ftc.teamcode.Mechanisms.Flower;
+import org.firstinspires.ftc.teamcode.Mechanisms.Gate;
+import org.firstinspires.ftc.teamcode.Mechanisms.Hood;
+import org.firstinspires.ftc.teamcode.Mechanisms.Intake;
+import org.firstinspires.ftc.teamcode.Mechanisms.Shooter;
+import org.firstinspires.ftc.teamcode.Mechanisms.ShootingSequence;
+import org.firstinspires.ftc.teamcode.Mechanisms.Transfer;
+import org.firstinspires.ftc.teamcode.Mechanisms.Turret;
+import org.firstinspires.ftc.teamcode.Mechanisms.VoltageSensor;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
+import org.firstinspires.ftc.teamcode.utilities.ShotCalculator;
+import org.firstinspires.ftc.teamcode.utilities.TurretAiming;
 
 @Autonomous(name = "BluePartnernoFlower", group = "Autonomous")
 public class BluePartnernoFlower extends LinearOpMode {
@@ -30,16 +41,48 @@ public class BluePartnernoFlower extends LinearOpMode {
     private final Pose path1Control1 = poseFactory.of(81.97, 50.99, 0);
     private final Pose point2 = poseFactory.of(127.6705, 20.8394, 180);
 
+    Gate gate;
+    Transfer transfer;
+    Intake intake;
+    Turret turret;
+    Shooter shooter;
+    VoltageSensor voltageSensor;
+    Hood hood;
+    ShootingSequence shootingSequence;
+    Flower flower;
+
+    double[] aim;
+    private double shooterX;
+    private boolean isRedAlliance = false;
+    private double turretAngle, wheelRpm, servoPos;
+
     // Autonomous routine
     public Command autoRoutine() {
         return sequential(
+                waitMs(5000),
+                intake.setIntake(1),
+                transfer.setTransfer(1),
+                gate.cycleGate(),
+                waitMs(1000),
                 follow(follower, path1()),
-                follow(follower, path2())
+                follow(follower, path2()),
+                intake.setIntake(0),
+                transfer.setTransfer(0)
         );
     }
 
     @Override
     public void runOpMode() {
+        transfer = new Transfer(hardwareMap);
+        intake = new Intake(hardwareMap);
+        turret = new Turret(hardwareMap);
+        shooter = new Shooter(hardwareMap);
+        voltageSensor = new VoltageSensor(hardwareMap);
+        hood = new Hood(hardwareMap);
+        flower = new Flower(hardwareMap);
+        gate = new Gate(hardwareMap);
+        shootingSequence = new ShootingSequence(gate, transfer, intake);
+
         Scheduler.reset();
         follower = Constants.create(hardwareMap);
         follower.setPose(start);
@@ -51,6 +94,43 @@ public class BluePartnernoFlower extends LinearOpMode {
         while (opModeIsActive()) {
             follower.update();
             Scheduler.execute();
+            double robotX = follower.pose().x();
+            double robotY = follower.pose().y();
+
+
+            if (isRedAlliance) {
+                if (robotY > 72) {
+                    aim = TurretAiming.getAimPoint(shooterX, TurretAiming.redScoringZones);
+                } else {
+                    aim = TurretAiming.getAimPoint(shooterX, TurretAiming.redAudienceZones);
+                }
+            } else {
+                if (robotY > 72) {
+                    aim = TurretAiming.getAimPoint(shooterX, TurretAiming.blueScoringZones);
+                } else {
+                    aim = TurretAiming.getAimPoint(shooterX, TurretAiming.blueAudienceZones);
+                }
+            }
+            double aimX = aim[0];
+            double aimY = aim[1];
+
+            ShotCalculator.ShotCommand bestShot = ShotCalculator.calculateShot(
+                    robotX, robotY,
+                    Math.toDegrees(follower.pose().heading()),
+                    follower.velocity().vx, follower.velocity().vy,
+                    aimX, aimY);
+
+            shooterX = bestShot.shooterXInches;
+
+
+            turretAngle = bestShot.turretAngleDegrees;
+            wheelRpm = bestShot.wheelRpm;
+            servoPos = bestShot.servoPosition;
+
+            shooter.periodic(wheelRpm, voltageSensor.getVoltage());
+            turret.periodic(turretAngle);
+            Scheduler.schedule(hood.setHood(servoPos));
+
 
             telemetry.addData("x", follower.pose().x());
             telemetry.addData("y", follower.pose().y());

@@ -9,6 +9,7 @@ import static com.pedropathing.ivy.commands.Commands.waitMs;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 
 import static org.firstinspires.ftc.teamcode.utilities.RobotConstants.GATE_CLOSED_POSITION;
+import static org.firstinspires.ftc.teamcode.utilities.RobotConstants.GATE_CYCLE_TIME_LONG;
 import static org.firstinspires.ftc.teamcode.utilities.RobotConstants.GATE_CYCLE_TIME_MS;
 import static org.firstinspires.ftc.teamcode.utilities.RobotConstants.GATE_OPEN_POSITION;
 
@@ -28,6 +29,14 @@ public class Gate {
                 closeGate()
         );
     }
+    public Command cycleGateSlow() {
+        return sequential(
+                openGate(),
+                waitLong,
+                closeGate()
+        );
+    }
+
 
     private Command openGate(){
         return instant(() -> {
@@ -42,6 +51,8 @@ public class Gate {
     }
 
     private Command wait = waitMs(GATE_CYCLE_TIME_MS); // waits 500ms
+    private Command waitLong = waitMs(GATE_CYCLE_TIME_LONG); // waits 700ms
+
 
     public Command setGate(double position){
         return instant(() -> {

@@ -16,7 +16,18 @@ import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 
+import org.firstinspires.ftc.teamcode.Mechanisms.Flower;
+import org.firstinspires.ftc.teamcode.Mechanisms.Gate;
+import org.firstinspires.ftc.teamcode.Mechanisms.Hood;
+import org.firstinspires.ftc.teamcode.Mechanisms.Intake;
+import org.firstinspires.ftc.teamcode.Mechanisms.Shooter;
+import org.firstinspires.ftc.teamcode.Mechanisms.ShootingSequence;
+import org.firstinspires.ftc.teamcode.Mechanisms.Transfer;
+import org.firstinspires.ftc.teamcode.Mechanisms.Turret;
+import org.firstinspires.ftc.teamcode.Mechanisms.VoltageSensor;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
+import org.firstinspires.ftc.teamcode.utilities.ShotCalculator;
+import org.firstinspires.ftc.teamcode.utilities.TurretAiming;
 
 @Autonomous(name = "RedPartnerFlower", group = "Autonomous")
 public class RedPartnerwithFlower extends LinearOpMode {
@@ -29,21 +40,59 @@ public class RedPartnerwithFlower extends LinearOpMode {
     private final Pose path1 = poseFactory.of(46.1767, 125.02, 90);
     private final Pose path1Control1 = poseFactory.of(51.4828, 103.9648, 0);
     private final Pose point2 = poseFactory.of(46.12, 128.02, 90);
-    private final Pose point3Start = poseFactory.of(46.12, 128.02, 90);
-    private final Pose point3 = poseFactory.of(16.1809, 121.25, 0);
-    private final Pose point3Control1 = poseFactory.of(34.2706, 101.4316, 0);
+    private final Pose point3 = poseFactory.of(46.18, 125.02, 90);
+    private final Pose point4Start = poseFactory.of(46.18, 125.02, 90);
+    private final Pose point4 = poseFactory.of(16.1809, 121.25, 0);
+    private final Pose point4Control1 = poseFactory.of(34.2706, 101.4316, 0);
 
+    Gate gate;
+    Transfer transfer;
+    Intake intake;
+    Turret turret;
+    Shooter shooter;
+    VoltageSensor voltageSensor;
+    Hood hood;
+    ShootingSequence shootingSequence;
+    Flower flower;
+
+    double[] aim;
+    private double shooterX;
+    private boolean isRedAlliance = true;
+    private double turretAngle, wheelRpm, servoPos;
     // Autonomous routine
     public Command autoRoutine() {
         return sequential(
+                waitMs(6000),
+                shootingSequence.shoot(),
+                waitMs(1000),
                 follow(follower, path1()),
+                flower.flowerDown,
+                intake.setIntake(1),
+                transfer.setTransfer(1),
+                waitMs(1000),
                 follow(follower, path2()),
-                follow(follower, path3())
+                waitMs(1000),
+                follow(follower, path3()),
+                waitMs(700),
+                shootingSequence.shoot(),
+                waitMs(1000),
+                follow(follower, path4()),
+                flower.flowerUp
         );
     }
 
     @Override
     public void runOpMode() {
+        transfer = new Transfer(hardwareMap);
+        intake = new Intake(hardwareMap);
+        turret = new Turret(hardwareMap);
+        shooter = new Shooter(hardwareMap);
+        voltageSensor = new VoltageSensor(hardwareMap);
+        hood = new Hood(hardwareMap);
+        flower = new Flower(hardwareMap);
+        gate = new Gate(hardwareMap);
+        shootingSequence = new ShootingSequence(gate, transfer, intake);
+
         Scheduler.reset();
         follower = Constants.create(hardwareMap);
         follower.setPose(start);
@@ -55,6 +104,44 @@ public class RedPartnerwithFlower extends LinearOpMode {
         while (opModeIsActive()) {
             follower.update();
             Scheduler.execute();
+
+
+            double robotX = follower.pose().x();
+            double robotY = follower.pose().y();
+
+
+            if (isRedAlliance) {
+                if (robotY > 72) {
+                    aim = TurretAiming.getAimPoint(shooterX, TurretAiming.redScoringZones);
+                } else {
+                    aim = TurretAiming.getAimPoint(shooterX, TurretAiming.redAudienceZones);
+                }
+            } else {
+                if (robotY > 72) {
+                    aim = TurretAiming.getAimPoint(shooterX, TurretAiming.blueScoringZones);
+                } else {
+                    aim = TurretAiming.getAimPoint(shooterX, TurretAiming.blueAudienceZones);
+                }
+            }
+            double aimX = aim[0];
+            double aimY = aim[1];
+
+            ShotCalculator.ShotCommand bestShot = ShotCalculator.calculateShot(
+                    robotX, robotY,
+                    Math.toDegrees(follower.pose().heading()),
+                    follower.velocity().vx, follower.velocity().vy,
+                    aimX, aimY);
+
+            shooterX = bestShot.shooterXInches;
+
+
+            turretAngle = bestShot.turretAngleDegrees;
+            wheelRpm = bestShot.wheelRpm;
+            servoPos = bestShot.servoPosition;
+
+            shooter.periodic(wheelRpm, voltageSensor.getVoltage());
+            turret.periodic(turretAngle);
+            Scheduler.schedule(hood.setHood(servoPos));
 
             telemetry.addData("x", follower.pose().x());
             telemetry.addData("y", follower.pose().y());
@@ -69,6 +156,7 @@ public class RedPartnerwithFlower extends LinearOpMode {
         }
     }
 
+
     public Path path1() {
         return Paths.curve(start, path1Control1, path1).linear(start, path1);
     }
@@ -78,6 +166,11 @@ public class RedPartnerwithFlower extends LinearOpMode {
     }
 
     public Path path3() {
-        return Paths.curve(point3Start, point3Control1, point3).linear(point3Start, point3);
+        return Paths.line(point2, point3).constant(point3);
+    }
+
+    public Path path4() {
+        return Paths.curve(point4Start, point4Control1, point4).linear(point4Start, point4);
     }
 }
+

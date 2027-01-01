@@ -2,11 +2,35 @@ package org.biobuzzphysicssim;
 
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.stream.IntStream;
 
 public class ShotTableCalculator {
+    // Table distance range and spacing, in meters
+    static final double MINIMUM_DISTANCE_METERS = 0;
+    static final double MAXIMUM_DISTANCE_METERS = 5.5;
+    static final double DISTANCE_STEP_METERS = 0.05;
+
+    // The table covers every aim height plus this much above and below,
+    // so a height you type into the SuperShotTuner close to the zone heights is still inside the table.
+    static final double HEIGHT_MARGIN_METERS = 0.05;
+    static final double HEIGHT_STEP_METERS = 0.05;
+
     public static void main(String[] args) throws IOException {
-        ArrayList<BestShot> shotTable = buildShotTable(0, 5.5, 0.05);
-        ShotTableExporter.exportShotTable(shotTable);
+        ShotTable shotTable = buildAndExport(AimingZones.ALL_SETS);
+        System.out.printf("Wrote %d heights x %d distances%n", shotTable.heightsMeters.length, shotTable.distancesMeters.length);
+    }
+
+    /** Builds the shot table for every height these aiming spots use and writes ShotTableData.java into TeamCode. */
+    static ShotTable buildAndExport(AimSample[][] sets) throws IOException {
+        AimSample.checkSets(sets);
+        ShotTable shotTable = buildShotTable(MINIMUM_DISTANCE_METERS, MAXIMUM_DISTANCE_METERS, DISTANCE_STEP_METERS,
+                AimSample.lowestAimHeightMeters(sets) - HEIGHT_MARGIN_METERS,
+                AimSample.highestAimHeightMeters(sets) + HEIGHT_MARGIN_METERS,
+                HEIGHT_STEP_METERS);
+        ShotTableExporter.exportShotTable(shotTable, sets);
+        return shotTable;
     }
 
 
@@ -38,6 +62,15 @@ public class ShotTableCalculator {
 
     private static FlightResult simulateFlight(double launchSpeed, double launchAngleDegrees,
                                                double distanceToTarget, double launchHeight){
+        return simulateFlight(launchSpeed, launchAngleDegrees, distanceToTarget, launchHeight, null);
+    }
+
+    /**
+     * Same flight, and if flightPath is not null it gets a {horizontal distance, height} point (meters)
+     * about every 5 ms of flight, for drawing the ball's path in ZoneEditor.
+     */
+    static FlightResult simulateFlight(double launchSpeed, double launchAngleDegrees,
+                                       double distanceToTarget, double launchHeight, List<double[]> flightPath){
         double ballRadius = GameConstants.BALL_DIAMETER / 2;
         double ballCrossSectionArea = Math.PI * Math.pow(ballRadius, 2);
         double flightTimeSeconds = 0;
@@ -49,7 +82,10 @@ public class ShotTableCalculator {
         double ballXVelocity = launchSpeed * Math.cos(Math.toRadians(launchAngleDegrees));
         double ballYVelocity = launchSpeed * Math.sin(Math.toRadians(launchAngleDegrees));
 
+        int stepNumber = 0;
+        if (flightPath != null) flightPath.add(new double[]{ballX, ballY});
         while (ballX < distanceToTarget && ballY > 0){
+            if (flightPath != null && ++stepNumber % 50 == 0) flightPath.add(new double[]{ballX, ballY});
             double ballSpeed = Math.sqrt(Math.pow(ballXVelocity,2) + Math.pow(ballYVelocity,2));
             ballX = ballX + ballXVelocity * WorldConstants.timeStep;
             ballY = ballY + ballYVelocity * WorldConstants.timeStep;
@@ -57,6 +93,7 @@ public class ShotTableCalculator {
             ballYVelocity = ballYVelocity - (WorldConstants.GRAVITY + dragFactor * ballSpeed * ballYVelocity) * WorldConstants.timeStep;
             flightTimeSeconds = flightTimeSeconds + WorldConstants.timeStep;
         }
+        if (flightPath != null) flightPath.add(new double[]{ballX, ballY});
         double entryAngleDegrees = Math.toDegrees(Math.atan2(-ballYVelocity,ballXVelocity));
         FlightResult flightResult = new FlightResult();
         flightResult.heightAtTarget = ballY;
@@ -107,18 +144,84 @@ public class ShotTableCalculator {
         return bestShot;
     }
 
-    static ArrayList<BestShot> buildShotTable(double minimumDistance, double maximumDistance, double distanceStep) {
-        ArrayList<BestShot> shotTable = new ArrayList<>();
-        int rowCount = (int) Math.round((maximumDistance - minimumDistance) / distanceStep) + 1;
-        for (int rowNumber = 0; rowNumber < rowCount; rowNumber++) {
-            double distance = minimumDistance + rowNumber * distanceStep;
-            BestShot bestShot = findBestShot(distance,GameConstants.TARGET_HEIGHT,RobotConstants.SHOOTER_HEIGHT_OFFSET);
-            if (bestShot == null){
-                continue;
+    /** Best shots for every target height (rows) and distance (columns). Every cell is filled. */
+    static class ShotTable {
+        double[] heightsMeters;
+        double[] distancesMeters;
+        BestShot[][] shots;                 // shots[heightNumber][distanceNumber]
+        double[] firstValidDistanceMeters;  // closest distance that really has a shot, for each height
+    }
+
+    static ShotTable buildShotTable(double minimumDistance, double maximumDistance, double distanceStep,
+                                    double minimumHeight, double maximumHeight, double heightStep) {
+        int distanceCount = (int) Math.round((maximumDistance - minimumDistance) / distanceStep) + 1;
+        int heightCount = Math.max(2, (int) Math.ceil((maximumHeight - minimumHeight) / heightStep - 1e-9) + 1);
+
+        double[] allDistances = new double[distanceCount];
+        for (int distanceNumber = 0; distanceNumber < distanceCount; distanceNumber++) {
+            allDistances[distanceNumber] = minimumDistance + distanceNumber * distanceStep;
+        }
+        double[] heights = new double[heightCount];
+        for (int heightNumber = 0; heightNumber < heightCount; heightNumber++) {
+            heights[heightNumber] = minimumHeight + heightNumber * heightStep;
+        }
+
+        // Simulate every cell. Each height runs on its own processor core, because this is the slow part.
+        BestShot[][] rawShots = new BestShot[heightCount][distanceCount];
+        IntStream.range(0, heightCount).parallel().forEach(heightNumber -> {
+            for (int distanceNumber = 0; distanceNumber < distanceCount; distanceNumber++) {
+                BestShot bestShot = findBestShot(allDistances[distanceNumber], heights[heightNumber], RobotConstants.SHOOTER_HEIGHT_OFFSET);
+                if (bestShot != null) {
+                    bestShot.distanceToTarget = allDistances[distanceNumber];
+                }
+                rawShots[heightNumber][distanceNumber] = bestShot;
             }
-            bestShot.distanceToTarget = distance;
-            shotTable.add(bestShot);
-            // set distanceToTarget on the result, and add it to shotTable
+        });
+
+        // Keep only the distances where at least one height has a shot.
+        int firstUsedDistance = distanceCount;
+        int lastUsedDistance = -1;
+        for (int heightNumber = 0; heightNumber < heightCount; heightNumber++) {
+            for (int distanceNumber = 0; distanceNumber < distanceCount; distanceNumber++) {
+                if (rawShots[heightNumber][distanceNumber] != null) {
+                    firstUsedDistance = Math.min(firstUsedDistance, distanceNumber);
+                    lastUsedDistance = Math.max(lastUsedDistance, distanceNumber);
+                }
+            }
+        }
+        if (lastUsedDistance < 0) {
+            throw new IllegalStateException("No valid shot at any distance or height. Check the constants.");
+        }
+
+        ShotTable shotTable = new ShotTable();
+        shotTable.heightsMeters = heights;
+        shotTable.distancesMeters = Arrays.copyOfRange(allDistances, firstUsedDistance, lastUsedDistance + 1);
+        shotTable.shots = new BestShot[heightCount][];
+        shotTable.firstValidDistanceMeters = new double[heightCount];
+
+        for (int heightNumber = 0; heightNumber < heightCount; heightNumber++) {
+            BestShot[] row = Arrays.copyOfRange(rawShots[heightNumber], firstUsedDistance, lastUsedDistance + 1);
+
+            int firstValid = -1;
+            for (int column = 0; column < row.length; column++) {
+                if (row[column] != null) { firstValid = column; break; }
+            }
+            if (firstValid < 0) {
+                throw new IllegalStateException(String.format(
+                        "No valid shot at height %.3f m. Lower that zone's aim height or check the constants.", heights[heightNumber]));
+            }
+            shotTable.firstValidDistanceMeters[heightNumber] = shotTable.distancesMeters[firstValid];
+
+            // Fill the gaps with the nearest real shot, the same way the robot used to clamp at the ends of the table.
+            for (int column = 0; column < firstValid; column++) {
+                row[column] = row[firstValid];
+            }
+            for (int column = firstValid + 1; column < row.length; column++) {
+                if (row[column] == null) {
+                    row[column] = row[column - 1];
+                }
+            }
+            shotTable.shots[heightNumber] = row;
         }
         return shotTable;
     }
