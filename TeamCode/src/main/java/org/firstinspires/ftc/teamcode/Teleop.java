@@ -82,10 +82,10 @@ public class Teleop extends OpMode {
     public void loop() {
 
         // Gamepad 2 dpad picks which hive to shoot at: up = scoring side (top), down = audience side (bottom)
-        if (gamepad2.dpadUpWasPressed()) {
+        if (gamepad2.rightBumperWasPressed()) {
             targetSide = ShotCalculator.Side.SCORING;
         }
-        if (gamepad2.dpadDownWasPressed()) {
+        if (gamepad2.leftBumperWasPressed()) {
             targetSide = ShotCalculator.Side.AUDIENCE;
         }
 
