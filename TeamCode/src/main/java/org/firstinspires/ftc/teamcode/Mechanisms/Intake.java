@@ -27,24 +27,33 @@ public class Intake {
             intake.setPower(power);
         });
     }
-    public double getIntakePower(){
-        return intake.getPower();
-    }
+
     public Command periodic() {
-        return infinite(() ->{
-            switch (intakeMode){
-                case intakeOn:
-                    intake.setPower(intakeOn);
-                    break;
-                case intakeOff:
-                    intake.setPower(intakeOff);
-                    break;
-                case intakeReverse:
-                    intake.setPower(intakeReverse);
-                    break;
+        return infinite(() -> {
+            if (intake.getCurrent(CurrentUnit.AMPS) > 5) {
+                intake.setPower(0);
             }
         });
     }
+
+//    public double getIntakePower(){
+//        return intake.getPower();
+//    }
+//    public Command periodic() {
+//        return infinite(() ->{
+//            switch (intakeMode){
+//                case intakeOn:
+//                    intake.setPower(intakeOn);
+//                    break;
+//                case intakeOff:
+//                    intake.setPower(intakeOff);
+//                    break;
+//                case intakeReverse:
+//                    intake.setPower(intakeReverse);
+//                    break;
+//            }
+//        });
+//    }
 
     public double getIntakeVoltage(){
         return intake.getCurrent(CurrentUnit.AMPS);

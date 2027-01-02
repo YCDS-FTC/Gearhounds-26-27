@@ -6,15 +6,17 @@ import static org.firstinspires.ftc.teamcode.utilities.RobotConstants.SHOOT_F;
 import static org.firstinspires.ftc.teamcode.utilities.RobotConstants.SHOOT_I;
 import static org.firstinspires.ftc.teamcode.utilities.RobotConstants.SHOOT_P;
 
+import com.acmerobotics.dashboard.config.Config;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.seattlesolvers.solverslib.controller.PIDFController;
 
+@Config
 public class Shooter {
     // How far below target before bang-bang kicks in
-    private static final double BANG_BANG_THRESHOLD_RPM = 100;
+    public static double BANG_BANG_THRESHOLD_RPM = 100;
 
     private final PIDFController shooterController;
     private final DcMotorEx shooter;

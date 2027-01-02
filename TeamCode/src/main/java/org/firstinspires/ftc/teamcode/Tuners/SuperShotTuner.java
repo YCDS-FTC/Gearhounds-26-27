@@ -19,6 +19,7 @@ import org.firstinspires.ftc.teamcode.Mechanisms.Gate;
 import org.firstinspires.ftc.teamcode.Mechanisms.Hood;
 import org.firstinspires.ftc.teamcode.Mechanisms.Intake;
 import org.firstinspires.ftc.teamcode.Mechanisms.Shooter;
+import org.firstinspires.ftc.teamcode.Mechanisms.ShootingSequence;
 import org.firstinspires.ftc.teamcode.Mechanisms.Transfer;
 import org.firstinspires.ftc.teamcode.Mechanisms.Turret;
 import org.firstinspires.ftc.teamcode.Mechanisms.VoltageSensor;
@@ -42,6 +43,7 @@ public class SuperShotTuner extends OpMode {
     public static ShotCalculator.Side tunerSide = ShotCalculator.Side.AUDIENCE;
     public static double aimX;
     public static double aimY;
+    public static double power = 0.65;
     // Must stay inside ShotTableData.HEIGHT_METERS. Outside it, the table's top or bottom row is used.
     public static double aimHeightMeters = 1.513;
     Turret turret;
@@ -51,6 +53,7 @@ public class SuperShotTuner extends OpMode {
     Intake intake;
     Transfer transfer;
     Gate gate;
+    ShootingSequence shootingSequence;
 
 
     @Override
@@ -65,6 +68,7 @@ public class SuperShotTuner extends OpMode {
         intake = new Intake(hardwareMap);
         transfer = new Transfer(hardwareMap);
         gate = new Gate(hardwareMap);
+        shootingSequence = new ShootingSequence(gate, transfer, intake);
         follower = Constants.create(hardwareMap);
 
     }
@@ -87,12 +91,6 @@ public class SuperShotTuner extends OpMode {
         if(gamepad1.circleWasPressed()){
             Scheduler.schedule(intake.setIntake(0));
             Scheduler.schedule(transfer.setTransfer(0));
-        }
-        if(gamepad1.rightBumperWasPressed()){
-            Scheduler.schedule(gate.setGate(RobotConstants.GATE_OPEN_POSITION));
-        }
-        if(gamepad1.leftBumperWasPressed()){
-            Scheduler.schedule(gate.setGate(GATE_CLOSED_POSITION));
         }
 
         ShotCalculator.AimPoint zoneAimPoint = ShotCalculator.getAimPoint(follower.pose().x(), follower.pose().y(), tunerAlliance, tunerSide);
@@ -122,9 +120,14 @@ public class SuperShotTuner extends OpMode {
         Scheduler.schedule(hood.setHood(servoPos));
         Scheduler.execute();
 
-        if(gamepad1.crossWasPressed()){
-            follower.setPose(new Pose(7.625, 8.375, Math.toRadians(90)));
+        if (gamepad1.shareWasPressed()) {
+            if (isRedAlliance) {
+                follower.setPose(RobotConstants.redResetPose);
+            } else {
+                follower.setPose(RobotConstants.blueResetPose);
+            }
         }
+
         if(gamepad1.triangleWasPressed()){
             Scheduler.schedule(intake.setIntake(1));
             Scheduler.schedule(transfer.setTransfer(1));
@@ -133,11 +136,11 @@ public class SuperShotTuner extends OpMode {
             Scheduler.schedule(intake.setIntake(0));
             Scheduler.schedule(transfer.setTransfer(0));
         }
-        if(gamepad1.rightBumperWasPressed()){
-            Scheduler.schedule(gate.setGate(RobotConstants.GATE_OPEN_POSITION));
+        if (gamepad1.rightBumperWasPressed()) {
+            Scheduler.schedule(shootingSequence.shoot());
         }
         if(gamepad1.leftBumperWasPressed()){
-            Scheduler.schedule(gate.setGate(GATE_CLOSED_POSITION));
+            Scheduler.schedule(shootingSequence.shootSlow(power));
         }
 
         if (gamepad1.options) {
@@ -169,6 +172,7 @@ public class SuperShotTuner extends OpMode {
                 testShot.aimYInches - testShot.shooterYInches);
 
         // ---- Inputs to the shot calculator ----
+        telemetry.addData("intakeVolts", intake.getIntakeVoltage());
         telemetry.addLine("--- Inputs ---");
         telemetry.addData("Robot X (in)", follower.pose().x());
         telemetry.addData("Robot Y (in)", follower.pose().y());

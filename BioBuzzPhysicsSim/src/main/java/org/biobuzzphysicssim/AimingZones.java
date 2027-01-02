@@ -9,7 +9,7 @@ package org.biobuzzphysicssim;
 public final class AimingZones {
 
 	public static final AimSample[] RED_AUDIENCE_ZONES = {
-			new AimSample(9.0, 9.0, 68.71, 60.535, 1.344),
+			new AimSample(9.0, 9.0, 67.6267, 60.535, 1.362),
 			new AimSample(36.0, 9.0, 64.2038, 61.758, 1.344),
 			new AimSample(60.0, 9.0, 52.2803, 64.6624, 1.344),
 			new AimSample(84.0, 9.0, 53.9618, 63.1338, 1.344),
@@ -24,7 +24,7 @@ public final class AimingZones {
 	};
 
 	public static final AimSample[] RED_SCORING_ZONES = {
-			new AimSample(9.0, 135.0, 68.71, 83.465, 1.344),
+			new AimSample(9.0, 135.0, 67.6267, 83.465, 1.362),
 			new AimSample(36.0, 135.0, 64.2038, 82.242, 1.344),
 			new AimSample(60.0, 135.0, 52.2803, 79.3376, 1.344),
 			new AimSample(84.0, 135.0, 53.9618, 80.8662, 1.344),
@@ -39,7 +39,7 @@ public final class AimingZones {
 	};
 
 	public static final AimSample[] BLUE_AUDIENCE_ZONES = {
-			new AimSample(135.0, 9.0, 75.29, 60.535, 1.344),
+			new AimSample(135.0, 9.0, 76.3733, 60.535, 1.362),
 			new AimSample(108.0, 9.0, 79.7962, 61.758, 1.344),
 			new AimSample(84.0, 9.0, 91.7197, 64.6624, 1.344),
 			new AimSample(60.0, 9.0, 90.0382, 63.1338, 1.344),
@@ -54,7 +54,7 @@ public final class AimingZones {
 	};
 
 	public static final AimSample[] BLUE_SCORING_ZONES = {
-			new AimSample(135.0, 135.0, 75.29, 83.465, 1.344),
+			new AimSample(135.0, 135.0, 76.3733, 83.465, 1.362),
 			new AimSample(108.0, 135.0, 79.7962, 82.242, 1.344),
 			new AimSample(84.0, 135.0, 91.7197, 79.3376, 1.344),
 			new AimSample(60.0, 135.0, 90.0382, 80.8662, 1.344),

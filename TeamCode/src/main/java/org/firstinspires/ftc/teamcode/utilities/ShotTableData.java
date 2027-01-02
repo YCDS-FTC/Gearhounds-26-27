@@ -3,7 +3,7 @@
 package org.firstinspires.ftc.teamcode.utilities;
 
 public class ShotTableData {
-/// *** Last calculated: 2027-01-01 2:53:59 AM ***
+/// *** Last calculated: 2027-01-01 1:34:22 PM ***
     // Horizontal distance from the shooter to the aim point, in meters (table columns)
     public static final double[] DISTANCE_METERS = {
         0.750, 0.800, 0.850, 0.900, 0.950, 1.000, 1.050, 1.100, 1.150, 1.200,
@@ -294,7 +294,7 @@ public class ShotTableData {
 
     // Aiming spots. Each row: robotX, robotY, aimX, aimY (Pedro inches), aimHeight (meters)
     public static final double[][] RED_AUDIENCE_ZONES = {
-        {9.0, 9.0, 68.71, 60.535, 1.344},
+        {9.0, 9.0, 67.6267, 60.535, 1.362},
         {36.0, 9.0, 64.2038, 61.758, 1.344},
         {60.0, 9.0, 52.2803, 64.6624, 1.344},
         {84.0, 9.0, 53.9618, 63.1338, 1.344},
@@ -309,7 +309,7 @@ public class ShotTableData {
     };
 
     public static final double[][] RED_SCORING_ZONES = {
-        {9.0, 135.0, 68.71, 83.465, 1.344},
+        {9.0, 135.0, 67.6267, 83.465, 1.362},
         {36.0, 135.0, 64.2038, 82.242, 1.344},
         {60.0, 135.0, 52.2803, 79.3376, 1.344},
         {84.0, 135.0, 53.9618, 80.8662, 1.344},
@@ -324,7 +324,7 @@ public class ShotTableData {
     };
 
     public static final double[][] BLUE_AUDIENCE_ZONES = {
-        {135.0, 9.0, 75.29, 60.535, 1.344},
+        {135.0, 9.0, 76.3733, 60.535, 1.362},
         {108.0, 9.0, 79.7962, 61.758, 1.344},
         {84.0, 9.0, 91.7197, 64.6624, 1.344},
         {60.0, 9.0, 90.0382, 63.1338, 1.344},
@@ -339,7 +339,7 @@ public class ShotTableData {
     };
 
     public static final double[][] BLUE_SCORING_ZONES = {
-        {135.0, 135.0, 75.29, 83.465, 1.344},
+        {135.0, 135.0, 76.3733, 83.465, 1.362},
         {108.0, 135.0, 79.7962, 82.242, 1.344},
         {84.0, 135.0, 91.7197, 79.3376, 1.344},
         {60.0, 135.0, 90.0382, 80.8662, 1.344},
